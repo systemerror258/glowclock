@@ -13,7 +13,7 @@
 param(
     [string]$Sdk = "D:\AndroidDev\sdk",
     [string]$Jdk = "D:\AndroidDev\jdk-17",
-    [string]$Output = "GlowClock-v1.6.4.apk"
+    [string]$Output = "GlowClock-v1.6.5.apk"
 )
 
 $ErrorActionPreference = "Stop"
@@ -76,8 +76,8 @@ Write-Host "2/6 link resources"
     --java "$Build\gen" `
     --min-sdk-version 23 `
     --target-sdk-version 34 `
-    --version-code 16 `
-    --version-name 1.6.4
+    --version-code 17 `
+    --version-name 1.6.5
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 Write-Host "3/6 compile java"
@@ -145,6 +145,7 @@ if ($StageRoot -ne $null) {
 
 Get-Item $outPath | Select-Object FullName, Length, LastWriteTime | Format-List
 Write-Host "APK ready: $outPath"
+
 
 
 

@@ -69,8 +69,9 @@ tools/                    纯逻辑验证脚本
 | 主页只做预览 | 大号时间 + WiFi/环境/触摸/校准摘要；所有修改项进入各自子页面 |
 | 统一按钮与动效 | 所有按钮使用主题色，按下变暗/涟漪/缩放；子页面淡入展开 |
 | 自定义 App 主题 | 高级设置可改主题色/背景色，应用到文字、输入框、按钮、卡片和页面 |
-| Cloudreve OTA | App 启动自动检查 APK/固件版本；APP 直接下载安装，固件由时钟 WiFi 下载并重启 |
-| 版本清单 | 分享根目录 `update.json` + APK + `-app.bin`，工具自动生成 MD5 |
+| GitHub OTA | App 启动自动检查 APK/固件版本；APP 直接下载安装，固件由时钟 WiFi 下载并重启 |
+| 版本清单 | GitHub Releases 的 `update.json` + APK + `-app.bin`，工具自动生成 MD5 |
+| GitHub 加速 | App 和固件内置 `gh-proxy.com`、`ghproxy.net`、`ghfast.top`，直连失败自动切换 |
 | 设置开发板 WiFi | App 扫描 2.4 GHz 网络，写入 SSID/密码到 NVS，自动重连 |
 | 连 WiFi 后自动校时 | SNTP，阿里云主服务器 + 7 个公共服务器轮换，联网即同步，每 6 小时重同步 |
 | 亚克力 0-9 数字 | 每板 10 颗 LED，数字→LED 映射可在 App 中校准并保存 |
@@ -90,24 +91,33 @@ tools/                    纯逻辑验证脚本
 
 因此**推荐把灯板的“5V”网络实际接 3.3 V**：逻辑电平直接兼容，单颗 LED 电流回到约 7–14 mA，无需电平转换。代价是亮度略低。若坚持 5 V，需要加 74HCT245/74HCT125 电平转换，并建议把 68 Ω 改为 100–120 Ω。详见 [接线与硬件检查](docs/02-接线与硬件检查.md)。
 
-## OTA 上传目录
+## OTA 发布
 
-根目录 `update/` 固定放 Cloudreve 需要上传的三个文件：
+OTA 统一走 GitHub Releases：
 
 ```text
-update/GlowClock-vX.Y.Z.apk
-update/GlowClock-vX.Y.Z-app.bin
-update/update.json
+https://github.com/systemerror258/glowclock/releases/latest/download/update.json
+https://github.com/systemerror258/glowclock/releases/latest/download/GlowClock-vX.Y.Z.apk
+https://github.com/systemerror258/glowclock/releases/latest/download/GlowClock-vX.Y.Z-app.bin
 ```
 
-每次发版后运行：
+每个 GitHub Release 固定上传三个资产：
+
+```text
+update.json
+GlowClock-vX.Y.Z.apk
+GlowClock-vX.Y.Z-app.bin
+```
+
+本地 `release/` 是当前版本的发布目录。发版时运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 ```
 
-脚本会自动读取版本、生成 MD5 清单，并替换 `update/` 里的旧文件。
-把这三个文件直接上传到 Cloudreve 分享根目录即可。
+生成清单后，把 `release/` 里的三个文件作为 **Release assets** 上传即可。
+App 会优先直连 GitHub；失败后依次尝试 `gh-proxy.com`、`ghproxy.net`、`ghfast.top`。
+固件收到 GitHub 地址后也会按同样顺序重试。
 
 ## 文档
 
@@ -120,13 +130,13 @@ powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 - [原理图核对记录](docs/07-原理图核对.md)
 - [原生 Android App](docs/08-原生Android-App.md)
 - [TTP223 触摸与环境显示](docs/09-触摸与环境显示.md)
-- [OTA 更新（Cloudreve）](docs/10-OTA更新.md)
+- [OTA 更新（GitHub Releases）](docs/10-OTA更新.md)
 
 ## 验证状态
 
 - 固件：PlatformIO `esp32s3` **编译通过**（ESP32-S3-DevKitC-1，8 MB Flash，
   Arduino core 2.0.17 / ArduinoJson 7.4.3 / NimBLE-Arduino 1.4.3）。
-  RAM 16.1%（52,796 B / 327,680 B），Flash 33.1%（1,107,981 B / 3,342,336 B），产物
+  RAM 16.1%（52,812 B / 327,680 B），Flash 33.2%（1,108,629 B / 3,342,336 B），产物
   `firmware/.pio/build/esp32s3/firmware.bin`。
 - 分发镜像：`release/GlowClock-v1.6.5-full.bin`（S3 整片，偏移 `0x0`）和
   `release/GlowClock-v1.6.5-app.bin`，MD5 见 `release/update.json`。

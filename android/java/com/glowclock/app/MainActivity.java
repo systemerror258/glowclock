@@ -117,10 +117,19 @@ public class MainActivity extends Activity {
     private static final String KEY_THEME_ACCENT = "theme_accent";
     private static final String KEY_THEME_BG = "theme_bg";
 
-    private static final String SHARE_BASE = "https://file.adolphadolph.top";
-    private static final String SHARE_KEY = "J2um";
-    private static final String SHARE_PAGE = SHARE_BASE + "/s/" + SHARE_KEY;
-    private static final String UPDATE_MANIFEST = "/update.json";
+    private static final String GITHUB_OWNER = "systemerror258";
+    private static final String GITHUB_REPO = "glowclock";
+    private static final String GITHUB_RELEASE_BASE =
+            "https://github.com/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/releases/latest/download/";
+    private static final String GITHUB_RELEASES_PAGE =
+            "https://github.com/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/releases";
+    private static final String UPDATE_MANIFEST = "update.json";
+    // Public GitHub accelerators.  Direct GitHub is always tried first.
+    private static final String[] GITHUB_MIRRORS = {
+            "https://gh-proxy.com/",
+            "https://ghproxy.net/",
+            "https://ghfast.top/"
+    };
     private static final String HTTP_USER_AGENT =
             "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 "
                     + "(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36 GlowClock/1.5.0";
@@ -1400,13 +1409,13 @@ public class MainActivity extends Activity {
         Button openShare = button("打开分享页", false);
         openShare.setOnClickListener(v -> {
             try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SHARE_PAGE)));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_PAGE)));
             } catch (Exception e) {
                 toast("无法打开浏览器");
             }
         });
         addButtonRow(card, checkUpdate, openShare);
-        addText(card, "分享目录需包含 update.json、APP APK 和固件 -app.bin。",
+        addText(card, "GitHub Releases 需包含 update.json、APP APK 和固件 -app.bin。",
                 11, MUTED, false);
 
         addText(card, "App 主题（文本 / 输入框 / 勾选 / 按钮 / 背景）",
@@ -2318,8 +2327,33 @@ public class MainActivity extends Activity {
         if (value == null) return "";
         String url = value.trim();
         if (url.startsWith("http://") || url.startsWith("https://")) return url;
-        if (url.startsWith("/")) return SHARE_BASE + url;
-        return SHARE_BASE + "/" + url;
+        if (url.startsWith("/")) url = url.substring(1);
+        return GITHUB_RELEASE_BASE + url;
+    }
+
+    private List<String> mirrorUrls(String direct) {
+        List<String> urls = new ArrayList<>();
+        urls.add(direct);
+        String lower = direct.toLowerCase(Locale.US);
+        if (lower.contains("github.com/") || lower.contains("githubusercontent.com/")) {
+            for (String prefix : GITHUB_MIRRORS) {
+                urls.add(prefix + direct);
+            }
+        }
+        return urls;
+    }
+
+    private String downloadTextWithMirrors(String direct) throws Exception {
+        Exception last = null;
+        for (String url : mirrorUrls(direct)) {
+            try {
+                String text = downloadText(url);
+                if (text != null && !text.trim().isEmpty()) return text;
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new Exception("下载失败");
     }
 
     private String readStream(InputStream input) throws Exception {
@@ -2332,42 +2366,6 @@ public class MainActivity extends Activity {
         }
         input.close();
         return builder.toString();
-    }
-
-    private String cloudreveDownloadUrl(String path) throws Exception {
-        String api = SHARE_BASE + "/api/v3/share/download/" + SHARE_KEY
-                + "?path=" + URLEncoder.encode(path, "UTF-8");
-        HttpURLConnection connection = (HttpURLConnection) new URL(api).openConnection();
-        connection.setRequestMethod("PUT");
-        connection.setDoOutput(true);
-        connection.setFixedLengthStreamingMode(0);
-        connection.setConnectTimeout(12000);
-        connection.setReadTimeout(25000);
-        connection.setRequestProperty("Accept", "application/json");
-        int code = connection.getResponseCode();
-        String location = connection.getHeaderField("Location");
-        if (code >= 300 && code < 400 && location != null && !location.isEmpty()) {
-            connection.disconnect();
-            return absoluteShareUrl(location);
-        }
-        String body = readStream(code >= 400 ? connection.getErrorStream() : connection.getInputStream());
-        connection.disconnect();
-        if (code < 200 || code >= 300) {
-            throw new Exception("Cloudreve HTTP " + code);
-        }
-        JSONObject response = new JSONObject(body);
-        if (response.optInt("code", 0) != 0) {
-            throw new Exception(response.optString("msg", "Cloudreve error"));
-        }
-        Object data = response.opt("data");
-        if (data instanceof String) {
-            return absoluteShareUrl((String) data);
-        }
-        if (data instanceof JSONObject) {
-            String url = ((JSONObject) data).optString("url", "");
-            if (!url.isEmpty()) return absoluteShareUrl(url);
-        }
-        throw new Exception("Cloudreve 没有返回下载地址");
     }
 
     private String downloadText(String url) throws Exception {
@@ -2408,16 +2406,8 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             try {
                 final JSONObject[] manifest = new JSONObject[1];
-                try {
-                    // The content endpoint is much more reliable than the
-                    // signed-download endpoint for the tiny JSON manifest.
-                    String contentUrl = SHARE_BASE + "/api/v3/share/content/" + SHARE_KEY
-                            + "?path=" + URLEncoder.encode(UPDATE_MANIFEST, "UTF-8");
-                    manifest[0] = new JSONObject(downloadText(contentUrl));
-                } catch (Exception contentError) {
-                    String manifestUrl = cloudreveDownloadUrl(UPDATE_MANIFEST);
-                    manifest[0] = new JSONObject(downloadText(manifestUrl));
-                }
+                String manifestUrl = GITHUB_RELEASE_BASE + UPDATE_MANIFEST;
+                manifest[0] = new JSONObject(downloadTextWithMirrors(manifestUrl));
                 updateManifest = manifest[0];
                 runOnUiThread(() -> {
                     updateCheckRunning = false;
@@ -2522,7 +2512,7 @@ public class MainActivity extends Activity {
             try {
                 String direct = app.optString("url", "");
                 String downloadUrl = direct.isEmpty()
-                        ? cloudreveDownloadUrl("/" + new File(file).getName())
+                        ? GITHUB_RELEASE_BASE + new File(file).getName()
                         : absoluteShareUrl(direct);
                 File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 if (dir == null) dir = getCacheDir();
@@ -2563,7 +2553,22 @@ public class MainActivity extends Activity {
         void onProgress(int percent);
     }
 
-    private void downloadFile(String url, File output, Progress progress) throws Exception {
+    private void downloadFile(String direct, File output, Progress progress) throws Exception {
+        Exception last = null;
+        for (String url : mirrorUrls(direct)) {
+            try {
+                downloadFileOnce(url, output, progress);
+                return;
+            } catch (Exception e) {
+                last = e;
+                File partial = new File(output.getAbsolutePath() + ".part");
+                if (partial.exists()) partial.delete();
+            }
+        }
+        throw last != null ? last : new Exception("下载失败");
+    }
+
+    private void downloadFileOnce(String url, File output, Progress progress) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(30000);
@@ -2642,7 +2647,7 @@ public class MainActivity extends Activity {
             try {
                 String direct = firmware.optString("url", "");
                 String downloadUrl = direct.isEmpty()
-                        ? cloudreveDownloadUrl("/" + new File(file).getName())
+                        ? GITHUB_RELEASE_BASE + new File(file).getName()
                         : absoluteShareUrl(direct);
                 if (downloadUrl.length() > 900) {
                     throw new Exception("下载地址过长，无法通过 BLE 发送");
