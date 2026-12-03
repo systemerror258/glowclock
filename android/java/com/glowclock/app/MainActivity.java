@@ -127,8 +127,7 @@ public class MainActivity extends Activity {
     // Public GitHub accelerators.  Direct GitHub is always tried first.
     private static final String[] GITHUB_MIRRORS = {
             "https://gh-proxy.com/",
-            "https://ghproxy.net/",
-            "https://ghfast.top/"
+            "https://ghproxy.net/"
     };
     private static final String HTTP_USER_AGENT =
             "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 "

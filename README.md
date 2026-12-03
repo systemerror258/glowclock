@@ -1,4 +1,4 @@
-# 辉光时钟 · GlowClock
+﻿# 辉光时钟 · GlowClock
 
 基于现有 **LED_UNIT** 灯板原理图设计的 8 组亚克力数字时钟主控程序，包含：
 
@@ -136,7 +136,7 @@ App 会优先直连 GitHub；失败后依次尝试 `gh-proxy.com`、`ghproxy.net
 
 - 固件：PlatformIO `esp32s3` **编译通过**（ESP32-S3-DevKitC-1，8 MB Flash，
   Arduino core 2.0.17 / ArduinoJson 7.4.3 / NimBLE-Arduino 1.4.3）。
-  RAM 16.1%（52,812 B / 327,680 B），Flash 33.2%（1,108,629 B / 3,342,336 B），产物
+  RAM 16.1%（52,796 B / 327,680 B），Flash 33.2%（1,108,741 B / 3,342,336 B），产物
   `firmware/.pio/build/esp32s3/firmware.bin`。
 - 分发镜像：`release/GlowClock-v1.6.5-full.bin`（S3 整片，偏移 `0x0`）和
   `release/GlowClock-v1.6.5-app.bin`，MD5 见 `release/update.json`。
@@ -156,6 +156,7 @@ App 会优先直连 GitHub；失败后依次尝试 `gh-proxy.com`、`ghproxy.net
 - 时区使用固定偏移（如 UTC+08:00），不自动处理夏令时；有 DST 的地区需要手动切换或扩展 POSIX TZ。
 - BLE 使用 NimBLE + 静态 passkey（设备 PIN），启用 bonding/MITM/SC；App 内还有一层应用层 PIN。仍不建议把设备暴露在完全不受控的环境。
 - App 记住的 PIN 存在应用私有 `SharedPreferences` 中（未额外加密）；手机被 root 时可被读取。需要更高安全可改用 Android Keystore 加密。
+
 
 
 

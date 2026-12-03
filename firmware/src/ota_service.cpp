@@ -22,8 +22,7 @@ void OtaService::loop() {
   // Public GitHub accelerators.  Direct GitHub is always tried first.
   static const char* kGithubMirrors[] = {
       "https://gh-proxy.com/",
-      "https://ghproxy.net/",
-      "https://ghfast.top/"
+      "https://ghproxy.net/"
   };
 
   String candidates[1 + sizeof(kGithubMirrors) / sizeof(kGithubMirrors[0])];
@@ -46,7 +45,7 @@ void OtaService::loop() {
   for (size_t i = 0; i < count; ++i) {
     Serial.printf("[OTA] try %u/%u\n", static_cast<unsigned>(i + 1),
                   static_cast<unsigned>(count));
-    HTTPUpdate updater(90000);
+    HTTPUpdate updater(240000);
     updater.rebootOnUpdate(true);
     updater.onProgress([](int current, int total) {
       if (total > 0 && (current == total || current % 102400 < 2048)) {
