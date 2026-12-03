@@ -1,0 +1,27 @@
+# local tool/runtime
+.dsh/
+.pio/
+.vscode/
+
+# build outputs
+android/build/
+firmware/.pio/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+*.tmp
+
+# local signing material (never commit a private keystore)
+android/debug.keystore
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# generated / local OTA upload folder
+update/
+android/*.apk
+firmware/*.bin
+android/SHA256SUMS.txt
+firmware/SHA256SUMS.txt

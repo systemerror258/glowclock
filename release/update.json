@@ -1,0 +1,13 @@
+{
+  "app": {
+    "version": "1.6.4",
+    "versionCode": 16,
+    "file": "GlowClock-v1.6.4.apk",
+    "md5": "7ac07f66151f70433fab17199c78caa3"
+  },
+  "firmware": {
+    "version": "1.6.5",
+    "file": "GlowClock-v1.6.5-app.bin",
+    "md5": "b5530a7dcdefb2fea97639e2c232bb83"
+  }
+}

@@ -1,0 +1,239 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="description" content="辉光时钟 8 组亚克力数字时钟的蓝牙配网与校时工具">
+  <title>辉光时钟 · GlowClock</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="4" y="8" width="4" height="28" rx="2"></rect>
+          <rect x="11" y="14" width="4" height="22" rx="2"></rect>
+          <rect x="18" y="5" width="4" height="31" rx="2"></rect>
+          <rect x="25" y="11" width="4" height="25" rx="2"></rect>
+          <rect x="32" y="7" width="4" height="29" rx="2"></rect>
+        </svg>
+        <div>
+          <h1>辉光时钟</h1>
+          <p>8 组 · 蓝牙配网 · 自动校时</p>
+        </div>
+      </div>
+      <button id="connectBtn" class="btn primary" type="button">连接蓝牙</button>
+    </header>
+
+    <div id="connBar" class="conn-bar">
+      <span class="dot" id="connDot"></span>
+      <span id="connText">未连接</span>
+      <span id="connDetail" class="muted"></span>
+    </div>
+
+    <nav class="tabs" aria-label="功能页">
+      <button class="tab active" data-tab="wifi" type="button">配网</button>
+      <button class="tab" data-tab="clock" type="button">时钟</button>
+      <button class="tab" data-tab="display" type="button">显示</button>
+      <button class="tab" data-tab="calibrate" type="button">校准</button>
+      <button class="tab" data-tab="advanced" type="button">高级</button>
+    </nav>
+
+    <main>
+      <section class="panel active" id="panel-wifi">
+        <div class="card hero">
+          <div class="eyebrow">STEP 1</div>
+          <h2>连接 WiFi</h2>
+          <p class="muted">时钟只支持 2.4 GHz WiFi。保存后会自动连接，联网后通过 NTP 自动校时。</p>
+          <div class="kv">
+            <div><span>状态</span><strong id="wifiState">—</strong></div>
+            <div><span>SSID</span><strong id="wifiSsid">—</strong></div>
+            <div><span>IP</span><strong id="wifiIp">—</strong></div>
+            <div><span>信号</span><strong id="wifiRssi">—</strong></div>
+          </div>
+          <div class="row">
+            <button id="scanBtn" class="btn" type="button">扫描附近 WiFi</button>
+            <button id="forgetBtn" class="btn ghost danger" type="button">忘记 WiFi</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="wifiList" class="wifi-list">
+            <p class="muted">点击“扫描”获取附近网络。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <label>WiFi 名称 (SSID)
+            <input id="ssidInput" maxlength="32" autocomplete="off" placeholder="例如 Home-2.4G">
+          </label>
+          <label>密码
+            <input id="passInput" type="password" maxlength="64" autocomplete="off" placeholder="开放网络留空">
+          </label>
+          <button id="saveWifiBtn" class="btn primary block" type="button">保存并连接</button>
+          <p class="hint">密码只保存在时钟的 NVS 中，不会上传到服务器。</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-clock">
+        <div class="card clock-card">
+          <div class="clock-big" id="clockBig">--:--:--</div>
+          <div class="clock-sub" id="clockSub">等待校时</div>
+          <div class="layout-preview" aria-label="时钟布局">
+            <span>12</span><i></i><span>34</span><i></i><span>56</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kv">
+            <div><span>时间来源</span><strong id="timeSource">—</strong></div>
+            <div><span>上次校时</span><strong id="syncAge">—</strong></div>
+            <div><span>设备时间</span><strong id="deviceTime">—</strong></div>
+            <div><span>固件</span><strong id="fwVersion">—</strong></div>
+          </div>
+          <div class="row">
+            <button id="syncNowBtn" class="btn primary" type="button">立即 NTP 校时</button>
+            <button id="phoneTimeBtn" class="btn" type="button">用手机时间校准</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <label>时区
+            <select id="tzSelect"></select>
+          </label>
+          <label>NTP 服务器
+            <input id="ntpInput" maxlength="63" placeholder="ntp.aliyun.com">
+          </label>
+          <button id="saveTimeBtn" class="btn block" type="button">保存时区 / NTP</button>
+          <p class="hint">中国标准时间请选择 UTC+08:00。设备会在联网后自动校时，并每 6 小时重新同步。</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-display">
+        <div class="card">
+          <h2>8 组布局</h2>
+          <div class="board-strip" id="boardStrip">
+            <span>H</span><span>H</span><span class="blank"></span><span>M</span><span>M</span><span class="blank"></span><span>S</span><span>S</span>
+          </div>
+          <p class="muted">时钟模式：<strong>HH _ MM _ SS</strong>。第 3、6 组保持熄灭，作为分隔。</p>
+        </div>
+
+        <div class="card">
+          <label>测试图案（8 位，0-9 或 _）
+            <input id="testPattern" maxlength="8" value="01234567" autocomplete="off">
+          </label>
+          <div class="row">
+            <button id="testPatternBtn" class="btn" type="button">显示图案</button>
+            <button id="cycleBtn" class="btn" type="button">循环 0-9</button>
+            <button id="normalBtn" class="btn primary" type="button">恢复正常</button>
+          </div>
+          <p class="hint">测试模式会在 30 秒后自动退出。</p>
+        </div>
+
+        <div class="card">
+          <div class="switch-row">
+            <div>
+              <strong>夜间关闭</strong>
+              <p class="muted">到点自动熄灭，早晨恢复。</p>
+            </div>
+            <label class="switch">
+              <input id="nightEnabled" type="checkbox">
+              <span></span>
+            </label>
+          </div>
+          <div class="row two">
+            <label>开始<input id="nightStart" type="time" value="23:00"></label>
+            <label>结束<input id="nightEnd" type="time" value="07:00"></label>
+          </div>
+          <button id="saveNightBtn" class="btn block" type="button">保存夜间设置</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-calibrate">
+        <div class="card">
+          <h2>数字 → LED 校准</h2>
+          <p class="muted">每块板有 10 颗 LED，对应 0-9 十层亚克力。逐个点亮第 N 颗 LED，选择实际亮起的数字。校准结果会保存到时钟。</p>
+          <div id="calStep" class="cal-step">尚未开始</div>
+          <button id="startCalBtn" class="btn primary block" type="button">开始校准</button>
+          <div id="calDigits" class="digit-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>板序校准</h2>
+          <p class="muted">点亮某一块物理板，选择它在整排中的位置（从左到右 0-7）。只有接线顺序与默认不同时才需要。</p>
+          <div id="boardCalStep" class="cal-step">尚未开始</div>
+          <button id="startBoardCalBtn" class="btn block" type="button">开始板序校准</button>
+          <div id="boardPositions" class="digit-grid"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-advanced">
+        <div class="card">
+          <h2>安全</h2>
+          <label>新 PIN（6 位数字）
+            <input id="newPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="例如 123456">
+          </label>
+          <button id="changePinBtn" class="btn block" type="button">修改 PIN</button>
+          <p class="hint">首次上电时 PIN 会显示在时钟上（格式 12_34_56，约 20 秒），也可通过 USB 串口发送 <code>pin</code> 查看。</p>
+        </div>
+
+        <div class="card">
+          <label>蓝牙名称
+            <input id="deviceNameInput" maxlength="24" autocomplete="off" placeholder="留空使用 GlowClock-XXXX">
+          </label>
+          <button id="saveNameBtn" class="btn block" type="button">保存名称</button>
+          <p class="hint">修改后需要重启时钟才会生效。</p>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <button id="rebootBtn" class="btn" type="button">重启时钟</button>
+            <button id="factoryBtn" class="btn danger" type="button">恢复出厂设置</button>
+          </div>
+          <p class="hint">恢复出厂会清除 WiFi、PIN、校准和时区设置，并重新生成 PIN。</p>
+        </div>
+
+        <div class="card">
+          <h2>日志</h2>
+          <pre id="log" class="log"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>GlowClock v1.6.4</span>
+      <span id="installHint"></span>
+    </footer>
+  </div>
+
+  <dialog id="pinDialog" class="dialog">
+    <form method="dialog">
+      <div class="eyebrow">BLE PAIRING</div>
+      <h2>输入配对 PIN</h2>
+      <p class="muted">首次上电时，时钟会显示 6 位数字（格式 <strong>12_34_56</strong>，约 20 秒）。也可以从 USB 串口日志查看。</p>
+      <input id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <div class="row">
+        <button id="pinCancel" class="btn ghost" type="button">取消</button>
+        <button id="pinSubmit" class="btn primary" type="button">解锁</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
