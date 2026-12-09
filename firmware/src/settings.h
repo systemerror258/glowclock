@@ -31,6 +31,11 @@ public:
   bool begin();
   bool firstBoot() const { return _firstBoot; }
   bool firmwareVersionChanged() const { return _fwChanged; }
+  // App-level pairing: true after the first successful PIN authentication.
+  // It is cleared by factory reset and by ble.clear_bonds.
+  bool paired() const { return _paired; }
+  bool markPaired();
+  bool clearPairing();
 
   const char* wifiSsid() const { return _ssid; }
   const char* wifiPass() const { return _pass; }
@@ -71,6 +76,7 @@ private:
   bool _opened = false;
   bool _firstBoot = false;
   bool _fwChanged = false;
+  bool _paired = false;
 
   char _ssid[33] = {0};
   char _pass[65] = {0};

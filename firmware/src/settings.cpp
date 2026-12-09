@@ -54,6 +54,7 @@ void Settings::loadDefaults() {
   _calibrated = false;
   _deviceName[0] = '\0';
   _fwChanged = true;
+  _paired = false;
 
   // A random PIN is generated on first boot and shown on the clock / serial.
   snprintf(_pin, sizeof(_pin), "%06u", static_cast<unsigned>(100000u + (esp_random() % 900000u)));
@@ -138,6 +139,7 @@ bool Settings::load() {
 
   _calibrated = _prefs.getBool("cal", false) && isPermutation10(_digitMap);
   _fwChanged = _prefs.getString("fwver", "") != kFwVersion;
+  _paired = _prefs.getBool("paired", false);
   return true;
 }
 
@@ -168,8 +170,21 @@ bool Settings::saveAll() {
   _prefs.remove("dmap");
   _prefs.putBytes("bmap", _boardMap, sizeof(_boardMap));
   _prefs.putBool("cal", _calibrated);
+  _prefs.putBool("paired", _paired);
   _prefs.putString("fwver", kFwVersion);
   return true;
+}
+
+bool Settings::markPaired() {
+  if (_paired) return true;
+  _paired = true;
+  return saveAll();
+}
+
+bool Settings::clearPairing() {
+  if (!_paired) return true;
+  _paired = false;
+  return saveAll();
 }
 
 bool Settings::saveWifi(const char* ssid, const char* pass) {

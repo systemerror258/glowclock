@@ -246,8 +246,17 @@ void showSensorScreen() {
 void updateDisplay() {
   if (display.testActive()) return;
 
+  if (!settings.paired()) {
+    pinShowActive = true;
+    pinShowUntil = 0;
+  }
+
   if (pinShowActive) {
-    if (static_cast<int32_t>(millis() - pinShowUntil) < 0) {
+    // pinShowUntil == 0 means "keep showing until the first successful pairing".
+    if (settings.paired() && pinShowUntil == 0) {
+      pinShowActive = false;
+    } else if (pinShowUntil == 0 ||
+               static_cast<int32_t>(millis() - pinShowUntil) < 0) {
       const char* pin = settings.pin();
       uint8_t groups[kGroupCount] = {
           static_cast<uint8_t>(pin[0] - '0'),
@@ -261,9 +270,10 @@ void updateDisplay() {
       };
       display.showGroups(groups);
       return;
+    } else {
+      pinShowActive = false;
+      display.blank();
     }
-    pinShowActive = false;
-    display.blank();
   }
 
   if (glitchUntil != 0) {
@@ -412,10 +422,9 @@ void setup() {
     neopixelWrite(kPinStatusLed, 0, 0, 0);
   }
 
-  const bool nvsOk = settings.begin();
+  settings.begin();
   factoryResetOnBootHold();
-  const bool showFirstPin = settings.firstBoot() || !nvsOk ||
-                            settings.firmwareVersionChanged();
+  const bool showVersionPin = settings.firmwareVersionChanged();
 
   Serial.println();
   Serial.println("==============================================");
@@ -447,16 +456,22 @@ void setup() {
 
   Serial.printf("BLE name: %s\n", deviceName.c_str());
   Serial.printf("BLE service: %s\n", kServiceUuid);
-  if (showFirstPin) {
-    Serial.printf("FIRST BOOT PIN: %s (also shown on the clock for 20 s)\n", settings.pin());
+  if (!settings.paired()) {
+    Serial.printf("UNPAIRED PIN: %s (shown until the app pairs)\n", settings.pin());
+  } else if (showVersionPin) {
+    Serial.printf("FIRMWARE CHANGED PIN: %s (shown for 20 s)\n", settings.pin());
   }
-  settings.printSummary(Serial, showFirstPin);
+  settings.printSummary(Serial, !settings.paired() || showVersionPin);
   Serial.println("Ready. Send JSON commands over BLE or serial.");
 
   display.selfTest();
   display.blank();
 
-  if (showFirstPin) {
+  if (!settings.paired()) {
+    // Keep the PIN on screen until the first successful app authentication.
+    pinShowActive = true;
+    pinShowUntil = 0;
+  } else if (showVersionPin) {
     pinShowActive = true;
     pinShowUntil = millis() + kFirstBootPinShowMs;
   }

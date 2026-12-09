@@ -120,12 +120,14 @@ void CommandRouter::handle(const String& line, bool fromSerial) {
     data["leds_per_board"] = kLedsPerBoard;
     data["auth_required"] = true;
     data["authenticated"] = _authenticated;
+    data["paired"] = _settings->paired();
     data["first_boot"] = _settings->firstBoot();
     data["bonds"] = _ble != nullptr ? _ble->bondCount() : 0;
     data["uptime"] = static_cast<uint32_t>(millis() / 1000);
     sendDoc(out);
   } else if (strcmp(cmd, "auth") == 0) {
     if (_authenticated) {
+      _settings->markPaired();
       JsonDocument out;
       JsonObject data = okData(out, id);
       data["authenticated"] = true;
@@ -137,6 +139,7 @@ void CommandRouter::handle(const String& line, bool fromSerial) {
       if (isSixDigits(pin) && strcmp(pin, _settings->pin()) == 0) {
         _authenticated = true;
         _authFails = 0;
+        _settings->markPaired();
         JsonDocument out;
         JsonObject data = okData(out, id);
         data["authenticated"] = true;
@@ -699,10 +702,12 @@ void CommandRouter::handle(const String& line, bool fromSerial) {
   } else if (strcmp(cmd, "ble.clear_bonds") == 0) {
     const int before = _ble != nullptr ? _ble->bondCount() : 0;
     if (_ble != nullptr) _ble->clearBonds();
+    _settings->clearPairing();
     JsonDocument out;
     JsonObject data = okData(out, id);
     data["before"] = before;
     data["after"] = _ble != nullptr ? _ble->bondCount() : 0;
+    data["paired"] = false;
     sendDoc(out);
   } else if (strcmp(cmd, "help") == 0) {
     JsonDocument out;
