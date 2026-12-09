@@ -1,4 +1,8 @@
-﻿# 08 · 原生 Android App
+# 08 · 原生 Android App（开发者版）
+
+> 这是**开发者版**：原生 Java 实现，保留作调试、对照和回退。
+> 日常使用请装 **用户版**（终末地界面，包名 `com.glowclock.webui`），
+> 说明见 [用户版 App](../android-endfield/README.md)。
 
 ## 1. 特点
 
@@ -22,14 +26,10 @@
 APK 位置：
 
 ```
-release/GlowClock-v1.6.4.apk
+release/GlowClock-v1.6.5.apk
 ```
 
-SHA-256 见：
-
-```
-android/SHA256SUMS.txt
-```
+版本与 MD5 见 `release/update.json` 的 `app` 块（`audience: developer`）。
 
 ## 2. 安装
 
@@ -239,8 +239,10 @@ cd D:\辉光\android
 输出：
 
 ```
-release/GlowClock-v1.6.4.apk
+android/GlowClock-v1.6.5.apk
 ```
+
+发版时把它复制成 `release/GlowClock-v1.6.5.apk`，再运行 `tools/prepare_update.ps1`。
 
 ### 目录
 
@@ -284,7 +286,7 @@ android/
 
 ## 7. 安全
 
-- PIN 在 App 内只保存在内存，不写 SharedPreferences；
+- PIN 默认只在内存；勾选“记住此设备”后会保存在应用私有 `SharedPreferences`；
 - 日志不打印 PIN/密码；
 - APK 使用 debug 签名，不适合直接上架；
 - BLE 链路未加密，协议层 PIN 认证；详见 [BLE 协议](03-BLE协议.md)。

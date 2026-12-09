@@ -1,7 +1,8 @@
 # 06 · 手机 App 使用说明（PWA 备用版）
 
-> 你需要的原生 Android APK 见 [原生 Android App](08-原生Android-App.md)。
-> 本文是 `app/` 目录下 Web Bluetooth PWA 的使用说明，适合桌面调试或没有 APK 的环境。
+> 日常使用请装 [用户版 App](../android-endfield/README.md)（终末地界面，包名 `com.glowclock.webui`）。
+> 开发者版原生 APK 见 [原生 Android App](08-原生Android-App.md)。
+> 本文是 `app/` 目录下旧版 Web Bluetooth PWA 的使用说明，留作桌面调试和回退。
 
 ## 1. 这是什么
 
