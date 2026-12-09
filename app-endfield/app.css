@@ -1,0 +1,533 @@
+/* ==========================================================================
+   GlowClock · 配网与校时 (endfield flavour)
+   --------------------------------------------------------------------------
+   变体：工地（amber / warm / standard / hatch / standard / full）
+   主视觉：8 块灯板的实时读数，每格一块板，分隔板保持熄灭
+   页面类型：总览为控制台，其余为阅读
+
+   Everything that exists in the kit lives in kit/endfield.css. This file only
+   adds what the clock itself needs: the board strip, the command bar's status
+   line, the calibration grid, and the page rhythm.
+   ========================================================================== */
+
+/* ---------- fonts: Saira is self-hosted, Chinese falls to the system ---------- */
+
+@font-face {
+  font-family: 'Saira';
+  src: url('fonts/Saira-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ef-font-ui: 'Saira', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans CJK SC', 'Source Han Sans SC',
+    'Microsoft YaHei', sans-serif;
+  --ef-font-text: 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans CJK SC', 'Source Han Sans SC',
+    'Microsoft YaHei', sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* the ground stays a texture, never a pattern you read */
+:root[data-ef-ground='hatch'] .ef-contours::before {
+  opacity: 0.3;
+}
+
+/* ---------- screen skeleton ---------- */
+
+.gc-screen[hidden] {
+  display: none;
+}
+
+.gc-screen > :is(.ef-topbar, .ef-cmdbar) {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+
+.gc-content {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.1rem var(--ef-pad) 1.6rem;
+}
+
+.gc-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.gc-head .ef-pair > :last-child {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.gc-headmeta {
+  margin: 0 0 0.2rem;
+}
+
+/* ---------- the dark status bar of the first screen ---------- */
+
+.gc-cmdbar {
+  padding-top: env(safe-area-inset-top, 0px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+}
+.gc-cmdbar .brand {
+  flex: none;
+  padding-block: 0.75rem;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+.gc-cmdbar .seal {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.1rem;
+}
+.gc-cmdbar .util {
+  flex: 0 1 auto;
+  margin-left: auto;
+  gap: 0.85rem;
+  min-width: 0;
+  font-size: 0.7rem;
+}
+.gc-cmdstate {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #b8b8b8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gc-link {
+  flex: none;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: #ededed;
+  font: 600 0.75rem/1 var(--ef-font-ui);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.gc-link:is(:hover, :focus-visible) {
+  color: var(--ef-signal);
+}
+
+/* ---------- panel heads ---------- */
+
+.gc-panelhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.gc-panelhead .ef-pair > :last-child {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.gc-panelhead > :last-child {
+  flex: none;
+}
+.gc-panelhead-plain {
+  margin-bottom: 0.35rem;
+}
+
+.gc-mini {
+  padding: 0.15rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ef-rule);
+  background: none;
+  color: var(--ef-ink-2);
+  font: 600 0.75rem/1.4 var(--ef-font-ui);
+  white-space: nowrap;
+}
+
+/* ---------- the eight boards ---------- */
+
+.gc-boards {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin: 0 0 0.85rem;
+  border: 1px solid var(--ef-rule);
+  background: var(--ef-panel);
+}
+.gc-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.8rem 0 1.05rem;
+  border-left: 1px solid var(--ef-rule);
+}
+.gc-cell:first-child {
+  border-left: 0;
+}
+.gc-cell b {
+  font-family: var(--ef-font-ui);
+  font-size: clamp(1.15rem, 6.1vw, 1.6rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.gc-cell i {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  color: var(--ef-ink-2);
+  font: 500 0.5rem/1 var(--ef-font-ui);
+  font-stretch: 112%;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.gc-cell.is-blank {
+  background: var(--ef-hatch);
+}
+.gc-cell.is-blank b {
+  visibility: hidden;
+}
+.gc-boards.is-labels .gc-cell b {
+  font-size: 0.75rem;
+  font-stretch: 125%;
+  letter-spacing: 0.1em;
+}
+.gc-boards.is-labels .gc-cell {
+  padding: 0.6rem 0 0.9rem;
+}
+
+/* the clock's field line and figures sit tighter than the kit defaults */
+.gc-facts {
+  margin: 0 0 0.9rem;
+}
+.gc-figs {
+  border-top: 1px solid var(--ef-rule);
+}
+.gc-figs b {
+  font-size: 1.9rem;
+}
+.gc-figs span {
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+/* ---------- actions ---------- */
+
+.gc-actions {
+  margin-top: 1rem;
+}
+.gc-actions > .ef-btn {
+  min-height: 2.75rem;
+}
+.gc-wide {
+  width: 100%;
+  min-height: 3rem;
+  justify-content: center;
+}
+.ef-panel > .gc-actions {
+  margin-top: 0.9rem;
+}
+
+/* ---------- ledgers and lists inside panels ---------- */
+
+.gc-ledger > li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.gc-ledger > li > :last-child {
+  text-align: right;
+}
+
+.gc-records.ef-records {
+  margin: 0;
+}
+.gc-records .ef-record {
+  padding: 0.65rem 0.1rem;
+}
+/* inside a plate the rows run edge to edge */
+.ef-panel > .gc-records.ef-records {
+  margin: 0 -1.15rem;
+}
+.ef-panel > .gc-records .ef-record {
+  padding-inline: 1.15rem;
+}
+.gc-records .ef-record .name {
+  font-size: 0.95rem;
+}
+.ef-records button.ef-record {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.ef-record:is(:hover, :focus-visible, :active) {
+  background: var(--ef-paper);
+}
+button.ef-record:is(:hover, :focus-visible, :active)::before {
+  transform: none;
+}
+button.ef-record:is(:hover, :focus-visible, :active) > * {
+  transform: translateX(6px);
+}
+#wifiList .ef-record {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-inline: 0.1rem;
+}
+#wifiList .ef-record .ef-field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.gc-empty,
+.ef-empty {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+}
+.gc-records[hidden],
+.ef-empty[hidden] {
+  display: none;
+}
+
+.gc-note {
+  margin: 0;
+  color: var(--ef-ink-2);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+/* signal bars in a scan row: four hairlines, no icon font */
+.gc-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  align-self: center;
+  gap: 2px;
+  height: 15px;
+}
+.gc-bars i {
+  width: 3px;
+  height: calc(2px + var(--h, 3) * 1px);
+  background: var(--ef-ink);
+}
+
+/* ---------- forms ---------- */
+
+.gc-content > .ef-form {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--ef-rule);
+}
+.gc-content > .ef-form:first-child {
+  padding-top: 0.2rem;
+  border-top: 0;
+}
+.ef-form {
+  display: grid;
+  gap: 0.9rem;
+}
+.ef-form .field > span {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.ef-form .field small {
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+.gc-formtitle {
+  margin: 0 0 0.15rem;
+}
+.gc-formtitle > :last-child {
+  font-size: 1.05rem;
+}
+.gc-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.gc-night {
+  margin-top: 0.9rem;
+}
+
+/* quick picks under the NTP field */
+.gc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.gc-chips .ef-chip {
+  min-height: 2.25rem;
+}
+.gc-chips .ef-chip small {
+  margin-left: 0.35em;
+  font-size: 0.68em;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.7;
+}
+
+.gc-firmware {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ef-rule);
+}
+.gc-firmware > .ef-ledger {
+  margin: 0;
+}
+
+.gc-danger {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-top: 1.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ef-rule);
+}
+.gc-danger > .gc-wide {
+  width: 100%;
+}
+.gc-danger p {
+  margin: 0;
+}
+
+/* ---------- calibration ---------- */
+
+.gc-progress {
+  margin-bottom: 0.9rem;
+}
+.gc-progress > .ef-field {
+  font-size: 0.8rem;
+}
+.gc-led {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ef-rule);
+}
+.gc-lednum {
+  margin: 0;
+  min-width: 2.2ch;
+  font: 800 3.1rem/0.9 var(--ef-font-ui);
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.gc-ledtext {
+  margin: 0;
+  color: var(--ef-ink-2);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+.gc-digits {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.gc-digits > * {
+  justify-content: center;
+  min-height: 3rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.gc-digits > :disabled {
+  opacity: 0.34;
+}
+.gc-digits > .is-taken {
+  opacity: 0.4;
+}
+.gc-skip {
+  grid-column: 1 / -1;
+  min-height: 2.75rem;
+  margin-top: 0.15rem;
+}
+
+/* ---------- dialogs ---------- */
+
+.ef-dialog .ef-panel > form > p {
+  margin: 0 0 1rem;
+  color: var(--ef-ink-2);
+}
+.gc-pin {
+  width: 100%;
+  margin-bottom: 1.1rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--ef-rule);
+  background: var(--ef-paper);
+  color: var(--ef-ink);
+  font: 800 1.6rem/1.4 var(--ef-font-ui);
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+.gc-pin:hover {
+  border-color: var(--ef-ink-2);
+}
+.gc-pin:focus-visible {
+  border-color: var(--ef-ink);
+  outline: 2px solid var(--ef-trace);
+  outline-offset: -1px;
+}
+.gc-pin::placeholder {
+  color: var(--ef-ink-2);
+  letter-spacing: 0.35em;
+}
+
+/* ---------- device picker (only shown by the Android shell) ---------- */
+
+.gc-picknote {
+  margin: 0.2rem var(--ef-pad) 0.6rem;
+  color: var(--ef-ink-2);
+  font-size: 0.82rem;
+}
+
+#deviceList {
+  margin: 0;
+}
+#deviceList .ef-record {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-inline: var(--ef-pad);
+}
+#deviceList:empty {
+  display: none;
+}
+
+/* ---------- footnote ---------- */
+
+.gc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ef-rule);
+  color: var(--ef-ink-2);
+  font-size: 0.75rem;
+}
+
+/* ---------- wide screens: a narrow column keeps the boards readable ---------- */
+
+@media (min-width: 600px) {
+  .gc-screen {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+}

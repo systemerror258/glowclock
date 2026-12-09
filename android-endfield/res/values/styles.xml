@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window chrome starts on the values the overview screen asks for
+         (dark command bar); the page switches them as the theme and screen
+         change through AndroidBLE.setChrome(). -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/signal</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <!-- the page draws its own dark theme; keep the platform from re-tinting it -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

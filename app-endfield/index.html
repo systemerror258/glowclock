@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN" data-ef-variant="site" data-ef-cut="standard">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="辉光时钟 8 组亚克力数字时钟的蓝牙配网与校时工具" />
+    <title>辉光时钟 · 配网与校时</title>
+    <meta name="theme-color" content="#f3f1ea" id="themeColor" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <script src="kit/variant.js"></script>
+    <script>
+      /* Resolve the theme before the first paint, so nothing flashes.
+       * The Android shell passes the phone's night mode in as ?night=1|0
+       * (WebView's prefers-color-scheme cannot be trusted); a browser falls
+       * back to the media query. Store: "light" / "dark" pins a choice,
+       * nothing means follow the phone. */
+      (() => {
+        try {
+          const query = new URLSearchParams(location.search);
+          const night = query.get('night');
+          if (night === '1' || night === '0') window.__gcSystemDark = night === '1';
+          // one-time reset: the follow-the-phone default is the point of this build
+          if (!localStorage.getItem('theme-default-v2')) {
+            localStorage.removeItem('theme');
+            localStorage.setItem('theme-default-v2', '1');
+          }
+          const saved = localStorage.getItem('theme');
+          const pinned = saved === 'light' || saved === 'dark' ? saved : 'system';
+          const preview = query.get('theme');
+          const systemDark =
+            typeof window.__gcSystemDark === 'boolean'
+              ? window.__gcSystemDark
+              : matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme =
+            preview === 'light' || preview === 'dark'
+              ? preview
+              : pinned === 'system'
+                ? systemDark
+                  ? 'dark'
+                  : 'light'
+                : pinned;
+          document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="kit/endfield.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script src="native-bridge.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body class="ef ef-contours ef-has-tabbar">
+    <!-- ============================== 总览 ============================== -->
+    <section class="gc-screen" id="scr-overview" aria-label="总览">
+      <header class="ef-cmdbar gc-cmdbar">
+        <a class="brand" href="#overview" data-nav="overview">
+          <span class="seal">G</span>GlowClock
+        </a>
+        <div class="util">
+          <span class="ef-field gc-cmdstate" id="cmdState">未连接</span>
+          <button class="gc-link" type="button" data-theme-toggle aria-pressed="false">深浅</button>
+        </div>
+      </header>
+      <div class="ef-tri ef-in-sweep" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <div class="gc-content">
+        <div class="gc-head">
+          <h1 class="ef-pair"><span class="ef-eyebrow slash">Overview</span><span>总览</span></h1>
+          <p class="ef-field gc-headmeta">8 组 · 64 位</p>
+        </div>
+
+        <section class="ef-panel gc-hero ef-in-power" style="--i: 0">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Device</span><span>辉光时钟</span></h2>
+            <span class="ef-state is-draft" id="clockState">未连接</span>
+          </div>
+
+          <div class="gc-boards" id="boards" role="group" aria-label="8 组灯板的当前读数"></div>
+
+          <p class="ef-facts ef-field gc-facts">
+            <time id="ovDate">—</time>
+            <span id="ovTz">UTC+08:00</span>
+            <span id="ovSync">未校时</span>
+          </p>
+
+          <div class="ef-figs gc-figs">
+            <div><b id="figRssi">—</b><span>信号 dBm</span></div>
+            <div><b id="figAge">—</b><span>上次校时 / 分钟</span></div>
+            <div><b id="figCmd">00</b><span>本次命令 / 条</span></div>
+          </div>
+
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn go gc-wide" id="connectBtn" type="button">连接蓝牙</button>
+          </div>
+        </section>
+
+        <section class="ef-panel gc-panel ef-in-power" style="--i: 1">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Network</span><span>网络</span></h2>
+            <a class="gc-mini" href="#network" data-nav="network">配网</a>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>WiFi 状态</span><span class="ef-field" id="ovWifi">未配置</span></li>
+            <li><span>网络名称</span><span class="ef-field" id="ovSsid">—</span></li>
+            <li><span>IP 地址</span><span class="ef-field" id="ovIp">—</span></li>
+            <li><span>信号强度</span><span class="ef-field" id="ovRssi">—</span></li>
+          </ul>
+        </section>
+
+        <section class="ef-panel gc-panel ef-in-power" style="--i: 2">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Time</span><span>时间</span></h2>
+            <span class="ef-field" id="ovSource">未校时</span>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>设备时间</span><span class="ef-field" id="ovDeviceTime">—</span></li>
+            <li><span>上次校时</span><span class="ef-field" id="ovSyncAge">—</span></li>
+            <li><span>时区</span><span class="ef-field" id="ovZone">—</span></li>
+          </ul>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn" id="syncNowBtn" type="button">立即校时</button>
+            <button class="ef-btn" id="phoneTimeBtn" type="button">用手机时间</button>
+          </div>
+        </section>
+
+        <section class="gc-panel ef-in-power" style="--i: 3">
+          <div class="gc-panelhead gc-panelhead-plain">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Log</span><span>最近操作</span></h2>
+            <a class="gc-mini" href="#settings" data-nav="settings">全部</a>
+          </div>
+          <ol class="ef-records gc-records" id="ovLog"></ol>
+          <p class="ef-empty" id="ovLogEmpty">还没有操作记录。连接时钟后，每一条命令都会编号列在这里。</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== 配网 ============================== -->
+    <section class="gc-screen" id="scr-network" aria-label="配网" hidden>
+      <header class="ef-topbar">
+        <h1 class="ef-pair"><span class="ef-eyebrow slash">Network</span><span>配网</span></h1>
+        <button class="ef-btn small" id="scanBtn" type="button">扫描</button>
+      </header>
+
+      <div class="gc-content">
+        <section class="ef-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Current</span><span>当前网络</span></h2>
+            <span class="ef-state is-draft" id="netState">未配置</span>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>网络名称</span><span class="ef-field" id="netSsid">—</span></li>
+            <li><span>IP 地址</span><span class="ef-field" id="netIp">—</span></li>
+            <li><span>信号强度</span><span class="ef-field" id="netRssi">—</span></li>
+          </ul>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn" id="forgetBtn" type="button">忘记这个网络</button>
+          </div>
+        </section>
+
+        <section class="gc-panel">
+          <div class="gc-panelhead gc-panelhead-plain">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Scan</span><span>附近网络</span></h2>
+            <span class="ef-field" id="scanCount">0 个</span>
+          </div>
+          <ol class="ef-records gc-records" id="wifiList"></ol>
+          <p class="ef-empty" id="wifiEmpty">
+            还没有扫描结果。点右上角“扫描”，这里会按信号强弱列出附近 2.4 GHz 的网络，点一行就填进下面的表单。
+          </p>
+        </section>
+
+        <form class="ef-form gc-form" id="wifiForm" autocomplete="off">
+          <label class="field">
+            <span>WiFi 名称</span>
+            <input id="ssidInput" maxlength="32" autocomplete="off" placeholder="例如 Home-2.4G" />
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <input id="passInput" type="password" maxlength="64" autocomplete="off" placeholder="开放网络留空" />
+            <small>密码只写进时钟的 NVS，不会上传到任何服务器。</small>
+          </label>
+          <p class="ef-actions">
+            <button class="ef-btn go gc-wide" id="saveWifiBtn" type="submit">保存并连接</button>
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================== 显示 ============================== -->
+    <section class="gc-screen" id="scr-display" aria-label="显示" hidden>
+      <header class="ef-topbar">
+        <h1 class="ef-pair"><span class="ef-eyebrow slash">Display</span><span>显示</span></h1>
+      </header>
+
+      <div class="gc-content">
+        <section class="ef-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Layout</span><span>8 组布局</span></h2>
+            <span class="ef-field">HH _ MM _ SS</span>
+          </div>
+          <div class="gc-boards is-labels" id="layoutBoards" role="group" aria-label="8 组灯板布局"></div>
+          <p class="gc-note">
+            第 3、6 组是真实存在的灯板，只用来分隔，始终熄灭。小时、分钟、秒各占两组，前导零保留。
+          </p>
+        </section>
+
+        <section class="ef-panel gc-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Test</span><span>测试图案</span></h2>
+            <span class="ef-field">8 位</span>
+          </div>
+          <form class="ef-form gc-form" id="testForm" autocomplete="off">
+            <label class="field">
+              <span>图案</span>
+              <input id="testPattern" maxlength="8" value="01234567" autocomplete="off" inputmode="text" />
+              <small>8 位，每位是 0-9 或 _（熄灭）。显示后 30 秒自动恢复正常。</small>
+            </label>
+            <div class="ef-actions gc-actions">
+              <button class="ef-btn go" id="testPatternBtn" type="submit">显示图案</button>
+              <button class="ef-btn" id="cycleBtn" type="button">循环 0-9</button>
+              <button class="ef-btn" id="normalBtn" type="button">恢复正常</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="ef-panel gc-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Night</span><span>夜间熄灭</span></h2>
+          </div>
+          <label class="ef-setting">
+            <span><b>到点自动熄灭</b><small>熄灯期间整排灯板关闭，早晨按下面的时间恢复。</small></span>
+            <input class="ef-switch" id="nightEnabled" type="checkbox" role="switch" />
+          </label>
+          <form class="ef-form gc-form gc-night" id="nightForm" autocomplete="off">
+            <div class="gc-times">
+              <label class="field"><span>开始</span><input id="nightStart" type="time" value="23:00" /></label>
+              <label class="field"><span>结束</span><input id="nightEnd" type="time" value="07:00" /></label>
+            </div>
+            <p class="ef-actions">
+              <button class="ef-btn gc-wide" id="saveNightBtn" type="submit">保存夜间设置</button>
+            </p>
+          </form>
+        </section>
+
+        <section class="ef-panel gc-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Environment</span><span>环境信息</span></h2>
+            <span class="ef-field" id="envState">未启用</span>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>温度</span><span class="ef-field" id="envTemp">—</span></li>
+            <li><span>湿度</span><span class="ef-field" id="envHum">—</span></li>
+            <li><span>空气质量</span><span class="ef-field" id="envAqi">—</span></li>
+            <li><span>定位城市</span><span class="ef-field" id="envCity">—</span></li>
+          </ul>
+          <label class="ef-setting">
+            <span><b>在灯板上显示环境信息</b><small>联网后按公网 IP 定位，再向 Open-Meteo 取温度、湿度和空气质量；不需要外接传感器。触摸单击会在日期、环境、时间之间切换。</small></span>
+            <input class="ef-switch" id="envEnabled" type="checkbox" role="switch" />
+          </label>
+          <form class="ef-form gc-form" id="envForm" autocomplete="off">
+            <div class="gc-times">
+              <label class="field"><span>刷新间隔（分钟）</span><input id="envRefresh" type="number" min="10" max="180" step="5" inputmode="numeric" placeholder="30" /></label>
+              <label class="field"><span>温度偏移（°C）</span><input id="envTempOffset" type="number" min="-20" max="20" step="1" inputmode="numeric" placeholder="0" /></label>
+            </div>
+            <div class="gc-times">
+              <label class="field"><span>湿度偏移（%）</span><input id="envHumOffset" type="number" min="-30" max="30" step="1" inputmode="numeric" placeholder="0" /></label>
+              <label class="field"><span>空气偏移</span><input id="envAqiOffset" type="number" min="-50" max="50" step="1" inputmode="numeric" placeholder="0" /></label>
+            </div>
+            <p class="ef-actions">
+              <button class="ef-btn gc-wide" id="saveEnvBtn" type="submit">保存环境设置</button>
+            </p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== 校准 ============================== -->
+    <section class="gc-screen" id="scr-calib" aria-label="校准" hidden>
+      <header class="ef-topbar">
+        <h1 class="ef-pair"><span class="ef-eyebrow slash">Calibration</span><span>校准</span></h1>
+        <span class="ef-field" id="calStatus">未开始</span>
+      </header>
+
+      <div class="gc-content">
+        <section class="ef-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Digit</span><span>数字 → LED</span></h2>
+            <span class="ef-state is-draft" id="calState">未校准</span>
+          </div>
+
+          <div class="ef-progress gc-progress" id="calProgress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <span class="ef-eyebrow">Led / 当前灯</span>
+            <span class="ef-field" id="calCount">00 / 10</span>
+            <i id="calBar" style="--p: 0"></i>
+          </div>
+
+          <div class="gc-led">
+            <p class="gc-lednum" id="calLedBig" aria-hidden="true">—</p>
+            <p class="gc-ledtext" id="calStep">尚未开始。开始后，时钟会逐个点亮每块板上的第 1-10 颗 LED。</p>
+          </div>
+
+          <div class="gc-digits" id="calDigits" role="group" aria-label="选择实际亮起的数字"></div>
+
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn go gc-wide" id="startCalBtn" type="button">开始校准</button>
+          </div>
+        </section>
+
+        <section class="ef-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Board</span><span>板序校准</span></h2>
+            <span class="ef-field">0-7</span>
+          </div>
+
+          <div class="ef-progress gc-progress" id="boardProgress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+            <span class="ef-eyebrow">Board / 当前板</span>
+            <span class="ef-field" id="boardCount">00 / 08</span>
+            <i id="boardBar" style="--p: 0"></i>
+          </div>
+
+          <div class="gc-led">
+            <p class="gc-lednum" id="boardBig" aria-hidden="true">—</p>
+            <p class="gc-ledtext" id="boardStep">只有接线顺序与默认不同时才需要。开始后，逐个点亮每块物理板。</p>
+          </div>
+
+          <div class="gc-digits" id="boardPositions" role="group" aria-label="选择这块板在整排中的位置"></div>
+
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn gc-wide" id="startBoardCalBtn" type="button">开始板序校准</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== 设置 ============================== -->
+    <section class="gc-screen" id="scr-settings" aria-label="设置" hidden>
+      <header class="ef-topbar">
+        <h1 class="ef-pair"><span class="ef-eyebrow slash">Config</span><span>设置</span></h1>
+        <button class="ef-btn small" type="button" data-theme-toggle aria-pressed="false">深浅</button>
+      </header>
+
+      <div class="gc-content">
+        <section class="ef-panel gc-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Appearance</span><span>外观</span></h2>
+            <span class="ef-field" id="themeState">跟随系统</span>
+          </div>
+          <div class="ef-seg" role="radiogroup" aria-label="外观">
+            <label><input type="radio" name="theme" value="system" /><span>跟随系统</span></label>
+            <label><input type="radio" name="theme" value="light" /><span>浅色</span></label>
+            <label><input type="radio" name="theme" value="dark" /><span>深色</span></label>
+          </div>
+          <p class="gc-note">跟随系统时，手机切到深色这里也跟着切，状态栏一起变。上面的“深浅”按钮是临时切换，会记成浅色或深色。</p>
+        </section>
+
+        <form class="ef-form gc-form" id="timeForm" autocomplete="off">
+          <h2 class="ef-pair gc-formtitle"><span class="ef-eyebrow slash">Time</span><span>时区与校时</span></h2>
+          <label class="field">
+            <span>时区</span>
+            <select id="tzSelect"></select>
+            <small>中国标准时间选 UTC+08:00。设备不处理夏令时。</small>
+          </label>
+          <label class="field">
+            <span>NTP 服务器</span>
+            <input id="ntpInput" maxlength="63" placeholder="ntp.aliyun.com" />
+            <small>联网后自动校时，之后每 6 小时重新同步一次；主服务器不通时时钟会自己换公共服务器重试。</small>
+          </label>
+          <div class="gc-chips" id="ntpChips" role="group" aria-label="公共 NTP 服务器"></div>
+          <p class="ef-actions">
+            <button class="ef-btn go gc-wide" id="saveTimeBtn" type="submit">保存时区与 NTP</button>
+          </p>
+        </form>
+
+        <form class="ef-form gc-form" id="pinForm" autocomplete="off">
+          <h2 class="ef-pair gc-formtitle"><span class="ef-eyebrow slash">Security</span><span>配对 PIN</span></h2>
+          <label class="field">
+            <span>新 PIN</span>
+            <input id="newPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 位数字，例如 123456" />
+            <small>首次上电时 PIN 会显示在时钟上（12_34_56，约 20 秒），也可以用 USB 串口发 <code>pin</code> 查看。</small>
+          </label>
+          <p class="ef-actions">
+            <button class="ef-btn gc-wide" id="changePinBtn" type="submit">修改 PIN</button>
+          </p>
+        </form>
+
+        <form class="ef-form gc-form" id="nameForm" autocomplete="off">
+          <h2 class="ef-pair gc-formtitle"><span class="ef-eyebrow slash">Name</span><span>蓝牙名称</span></h2>
+          <label class="field">
+            <span>广播名称</span>
+            <input id="deviceNameInput" maxlength="24" autocomplete="off" placeholder="留空则用 GlowClock-XXXX" />
+            <small>保存后要重启时钟才会生效。</small>
+          </label>
+          <p class="ef-actions">
+            <button class="ef-btn gc-wide" id="saveNameBtn" type="submit">保存名称</button>
+          </p>
+        </form>
+
+        <section class="ef-panel gc-panel">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Device</span><span>设备</span></h2>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>固件版本</span><span class="ef-field" id="setFw">—</span></li>
+            <li><span>当前名称</span><span class="ef-field" id="setName">—</span></li>
+            <li><span>本次命令</span><span class="ef-field" id="setCmd">0 条</span></li>
+          </ul>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn" id="rebootBtn" type="button">重启时钟</button>
+          </div>
+          <div class="gc-danger">
+            <p class="ef-eyebrow slash">Danger</p>
+            <button class="ef-btn danger gc-wide" id="factoryBtn" type="button">恢复出厂设置</button>
+            <p class="gc-note">会清掉 WiFi、PIN、校准和时区，并重新生成 PIN。这一步不能撤销。</p>
+          </div>
+        </section>
+
+        <!-- 只有装成 APK 时才会显示：记住的时钟、版本与更新 -->
+        <section class="ef-panel gc-panel" id="savedPanel" hidden>
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Saved</span><span>记住的时钟</span></h2>
+            <span class="ef-state" id="savedState">已记住</span>
+          </div>
+          <div id="savedBody">
+            <ul class="ef-ledger gc-ledger">
+              <li><span>设备</span><span class="ef-field" id="savedName">—</span></li>
+              <li><span>地址</span><span class="ef-field" id="savedAddress">—</span></li>
+            </ul>
+            <label class="ef-setting">
+              <span><b>启动时自动连接</b><small>打开 App 后直接连这台时钟，用记住的 PIN 解锁。</small></span>
+              <input class="ef-switch" id="autoConnect" type="checkbox" role="switch" />
+            </label>
+            <div class="ef-actions gc-actions">
+              <button class="ef-btn" id="forgetDeviceBtn" type="button">忘记这台时钟</button>
+            </div>
+          </div>
+          <p class="ef-empty" id="savedEmpty">
+            还没有记住的时钟。连上并解锁一次之后，设备和 PIN 会存在这台手机上，下次打开就能自动连接。
+          </p>
+        </section>
+
+        <section class="ef-panel gc-panel" id="updatePanel" hidden>
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Update</span><span>版本与更新</span></h2>
+            <span class="ef-field" id="updateNow">—</span>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>当前版本</span><span class="ef-field" id="updateCurrent">—</span></li>
+            <li><span>最新版本</span><span class="ef-field" id="updateLatest">—</span></li>
+          </ul>
+          <p class="gc-note" id="updateNote">从 GitHub Releases 取更新，下载完成后交给系统安装器。</p>
+          <div class="ef-progress gc-progress" id="updateProgress" hidden>
+            <span class="ef-eyebrow">Download / 下载中</span>
+            <span class="ef-field" id="updatePct">000%</span>
+            <i id="updateBar" style="--p: 0"></i>
+          </div>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn" id="checkUpdateBtn" type="button">检查更新</button>
+            <button class="ef-btn go" id="installUpdateBtn" type="button" hidden>下载并安装</button>
+          </div>
+
+          <div class="gc-firmware">
+            <p class="ef-eyebrow slash">Firmware</p>
+            <ul class="ef-ledger gc-ledger">
+              <li><span>时钟固件</span><span class="ef-field" id="fwNow">—</span></li>
+              <li><span>最新固件</span><span class="ef-field" id="fwLatest">—</span></li>
+            </ul>
+            <p class="gc-note" id="fwNote">
+              固件由时钟自己通过 WiFi 下载，App 只把下载地址发给它。整个过程约 1 分钟，期间蓝牙会断开，升级完成后自动重连。
+            </p>
+            <div class="ef-actions gc-actions">
+              <button class="ef-btn" id="firmwareBtn" type="button" hidden>升级固件</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="ef-panel gc-panel">
+          <div class="gc-panelhead gc-panelhead-plain">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Log</span><span>命令记录</span></h2>
+            <button class="gc-mini" id="clearLogBtn" type="button">清空</button>
+          </div>
+          <ol class="ef-records gc-records" id="setLog"></ol>
+          <p class="ef-empty" id="setLogEmpty">还没有命令记录。连接时钟后，发出的每条命令和它的结果都会留在这里。</p>
+        </section>
+
+        <p class="gc-foot">
+          <span>辉光时钟 PWA · <span id="pwaVersion">v1.6.5</span></span>
+          <button class="gc-mini" id="installBtn" type="button" hidden>安装到桌面</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================== 底部标签栏 ============================== -->
+    <nav class="ef-tabbar can-rail" aria-label="主导航">
+      <a href="#overview" data-tab="overview" aria-current="page"><small>Overview</small>总览</a>
+      <a href="#network" data-tab="network"><small>Network</small>配网</a>
+      <a href="#display" data-tab="display"><small>Display</small>显示</a>
+      <a href="#calib" data-tab="calib"><small>Calib</small>校准</a>
+      <a href="#settings" data-tab="settings"><small>Config</small>设置</a>
+    </nav>
+
+    <!-- ============================== 对话框 ============================== -->
+    <dialog class="ef-dialog" id="pinDialog" aria-labelledby="pinTitle">
+      <div class="ef-panel cut-br">
+        <form method="dialog" id="pinFormDialog">
+          <p class="ef-eyebrow slash">Pairing</p>
+          <h2 id="pinTitle">输入配对 PIN</h2>
+          <p>首次上电时，时钟会显示 6 位数字（格式 12_34_56，约 20 秒）；也可以从 USB 串口日志里看。</p>
+          <input class="gc-pin" id="pinInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="六位数字 PIN" />
+          <p class="ef-actions">
+            <button class="ef-btn small" type="button" id="pinCancel">取消</button>
+            <button class="ef-btn small go" type="submit" id="pinSubmit">解锁</button>
+          </p>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog class="ef-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+      <div class="ef-panel cut-br">
+        <p class="ef-eyebrow slash">Confirm</p>
+        <h2 id="confirmTitle">确认操作</h2>
+        <p id="confirmText"></p>
+        <p class="ef-actions">
+          <button class="ef-btn small" type="button" id="confirmCancel">取消</button>
+          <button class="ef-btn small" type="button" id="confirmOk">确定</button>
+        </p>
+      </div>
+    </dialog>
+
+    <!-- 只有装成 APK 时才会用到：扫描结果的设备选择 -->
+    <dialog class="ef-drawer" id="deviceDialog" tabindex="-1" aria-labelledby="deviceTitle">
+      <div class="body">
+        <div class="grab" aria-hidden="true"></div>
+        <header class="ef-pair" id="deviceTitle">
+          <span class="ef-eyebrow slash">Scan / 蓝牙</span>
+          <span>选择时钟</span>
+        </header>
+        <p class="gc-picknote" id="deviceNote">正在搜索附近的时钟…</p>
+        <ol class="ef-records gc-records" id="deviceList"></ol>
+        <p class="ef-actions">
+          <button class="ef-btn" type="button" id="deviceCancel">取消</button>
+        </p>
+      </div>
+    </dialog>
+
+    <noscript>
+      <p class="gc-note" style="padding: 1rem var(--ef-pad)">这个页面需要 JavaScript 才能连接蓝牙。</p>
+    </noscript>
+  </body>
+</html>

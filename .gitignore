@@ -5,6 +5,7 @@
 
 # build outputs
 android/build/
+android-endfield/build/
 firmware/.pio/
 __pycache__/
 *.pyc
@@ -19,9 +20,12 @@ android/debug.keystore
 keystore.properties
 local.properties
 
-# generated / local OTA upload folder
+# generated / local build products
+# (release/ is the canonical publish folder and is committed on purpose)
 update/
 android/*.apk
+android-endfield/*.apk
 firmware/*.bin
 android/SHA256SUMS.txt
+android-endfield/SHA256SUMS.txt
 firmware/SHA256SUMS.txt

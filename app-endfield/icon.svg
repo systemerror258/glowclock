@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="辉光时钟">
+  <defs>
+    <clipPath id="corner">
+      <path d="M0 0 H512 V442 L442 512 H0 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#corner)">
+    <rect width="512" height="512" fill="#f3f1ea" />
+    <g fill="#161616">
+      <rect x="57" y="254" width="34" height="118" />
+      <rect x="109" y="222" width="34" height="150" />
+      <rect x="161" y="276" width="34" height="96" />
+      <rect x="265" y="244" width="34" height="128" />
+      <rect x="317" y="268" width="34" height="104" />
+      <rect x="369" y="214" width="34" height="158" />
+      <rect x="421" y="240" width="34" height="132" />
+    </g>
+    <rect x="213" y="204" width="34" height="168" fill="#ffb31f" />
+  </g>
+</svg>
