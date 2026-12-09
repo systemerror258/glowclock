@@ -1,4 +1,4 @@
-﻿# 辉光时钟 · GlowClock
+# 辉光时钟 · GlowClock
 
 基于现有 **LED_UNIT** 灯板原理图设计的 8 组亚克力数字时钟主控程序：
 
@@ -117,7 +117,7 @@ backup/                   界面重做前的 PWA 快照
 
 ## OTA 发布
 
-OTA 统一走 GitHub Releases。`latest` 里固定放四个资产：
+OTA 统一走 GitHub Releases。`latest` 里固定放这五个文件（清单 + 四个资产）：
 
 ```text
 update.json
@@ -136,8 +136,8 @@ GlowClock-vX.Y.Z-full.bin    整片镜像（配 USB 烧录用，不参与 OTA）
     "audience": "user",
     "label": "辉光时钟",
     "package": "com.glowclock.webui",
-    "version": "1.8.0",
-    "versionCode": 2,
+    "version": "1.8.1",
+    "versionCode": 3,
     "file": "GlowClock-UI-v1.8.1.apk",
     "md5": "...",
     "size": 378655
@@ -162,22 +162,22 @@ GlowClock-vX.Y.Z-full.bin    整片镜像（配 USB 烧录用，不参与 OTA）
 - 用户版只读 `ui` 块，开发者版只读 `app` 块；`app` 这个键名从 1.6.x 一直沿用，老版本 App 升级不受影响。
 - 固件块两个 App 都会比对，由时钟自己通过 WiFi 下载，App 不占流量。
 
-本地 `release/` 是当前版本的发布目录。发版时运行：
+把两个 APK 和固件放进 `release/`，再运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 ```
 
-脚本会从两个 `AndroidManifest.xml` 读版本号、重新计算 MD5/大小，并把 `release/update.json` 刷新成上面的结构。然后把四个文件作为 **Release assets** 上传：
+脚本会从两个 `AndroidManifest.xml` 读版本号、重新计算 MD5/大小，生成上传目录 `update/`（本地生成，已 gitignore），并把同一份清单和资产同步到 `release/` 供提交。然后把 `update/` 里的五个文件作为 **Release assets** 上传：
 
 ```powershell
-gh release create v1.8.0 `
-  release\update.json `
-  release\GlowClock-UI-v1.8.1.apk `
-  release\GlowClock-v1.6.5.apk `
-  release\GlowClock-v1.6.7-app.bin `
-  release\GlowClock-v1.6.7-full.bin `
-  --title "GlowClock 1.8.0" `
+gh release create v1.8.1 `
+  update\update.json `
+  update\GlowClock-UI-v1.8.1.apk `
+  update\GlowClock-v1.6.5.apk `
+  update\GlowClock-v1.6.7-app.bin `
+  update\GlowClock-v1.6.7-full.bin `
+  --title "GlowClock 1.8.1" `
   --notes "用户版：终末地界面；开发者版：原生 Java。固件 1.6.7。"
 ```
 

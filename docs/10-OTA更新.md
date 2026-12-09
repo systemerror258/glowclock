@@ -33,7 +33,7 @@ https://github.com/systemerror258/glowclock/releases/latest/download/update.json
 
 ## 3. GitHub Release 资产
 
-每个 Release 固定上传四个文件：
+每个 Release 固定上传五个文件（清单 + 四个资产）：
 
 ```text
 update.json
@@ -54,9 +54,9 @@ GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
     "audience": "user",
     "label": "辉光时钟",
     "package": "com.glowclock.webui",
-    "version": "1.8.0",
-    "versionCode": 2,
-    "file": "GlowClock-UI-v1.8.0.apk",
+    "version": "1.8.1",
+    "versionCode": 3,
+    "file": "GlowClock-UI-v1.8.1.apk",
     "md5": "APK 的 MD5",
     "size": 378655
   },
@@ -84,7 +84,7 @@ GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
 
 ## 4. 生成清单
 
-本地 `release/` 放当前两个 APK 和固件，然后运行：
+把当前两个 APK 和固件放进 `release/`，然后运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
@@ -95,39 +95,55 @@ powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 - 从 `firmware/src/config.h` 读固件版本；
 - 从 `android/AndroidManifest.xml` 读开发者版版本；
 - 从 `android-endfield/AndroidManifest.xml` 读用户版版本；
-- 计算 MD5 与大小，写出 `release/update.json`（`ui` + `app` + `firmware`）；
-- 清理 `release/` 里旧版本的 APK / bin。
+- 计算 MD5 与大小，写出 `update/update.json`（`ui` + `app` + `firmware`），
+  并把清单和四个资产原样复制一份到 `release/`；
+- 清理 `update/` 和 `release/` 里旧版本的文件。
+
+`update/` 就是上传用的文件夹（本地生成，已写进 `.gitignore`），内容固定为五个文件：
+
+```text
+update/
+  update.json
+  GlowClock-UI-vX.Y.Z.apk
+  GlowClock-vX.Y.Z.apk
+  GlowClock-vX.Y.Z-app.bin
+  GlowClock-vX.Y.Z-full.bin
+```
+
+`release/` 是同一份内容的提交副本，方便看仓库里当前发布的是哪个版本。
 
 也可以直接调用 Python 工具：
 
 ```powershell
 python tools\make_update_manifest.py `
   --apk release\GlowClock-v1.6.5.apk `
-  --ui-apk release\GlowClock-UI-v1.8.0.apk `
+  --ui-apk release\GlowClock-UI-v1.8.1.apk `
   --firmware release\GlowClock-v1.6.7-app.bin `
   --version 1.6.7 `
   --version-code 17 `
   --app-version 1.6.5 `
-  --ui-version 1.8.0 `
-  --ui-version-code 2 `
+  --ui-version 1.8.1 `
+  --ui-version-code 3 `
   --firmware-version 1.6.7 `
-  --out release\update.json
+  --out update\update.json
 ```
 
-清单只有一份：`release/update.json`（以前的 `ota/update.json` 已删除）。
+工具只负责写清单；`update\` 里还要自己放四个资产文件，并同步一份到 `release\`。
+日常直接用 `prepare_update.ps1` 更省事。清单不手写：`update/` 是上传副本，
+`release/` 是提交副本，两者内容一致（以前的 `ota/update.json` 已删除）。
 
 ## 5. 发布
 
-用 GitHub 网页创建 Release，标签例如 `v1.8.0`，上传四个文件；或使用 `gh`：
+用 GitHub 网页创建 Release，标签例如 `v1.8.1`，上传 `update/` 里的五个文件；或使用 `gh`：
 
 ```powershell
-gh release create v1.8.0 `
-  release\update.json `
-  release\GlowClock-UI-v1.8.0.apk `
-  release\GlowClock-v1.6.5.apk `
-  release\GlowClock-v1.6.7-app.bin `
-  release\GlowClock-v1.6.7-full.bin `
-  --title "GlowClock 1.8.0" `
+gh release create v1.8.1 `
+  update\update.json `
+  update\GlowClock-UI-v1.8.1.apk `
+  update\GlowClock-v1.6.5.apk `
+  update\GlowClock-v1.6.7-app.bin `
+  update\GlowClock-v1.6.7-full.bin `
+  --title "GlowClock 1.8.1" `
   --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.7。"
 ```
 

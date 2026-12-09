@@ -10,7 +10,7 @@ WebView 没有 Web Bluetooth，所以本工程补了一个原生 GATT 客户端�
 记住设备、自动连接、自更新和状态栏这些「壳」才有的能力。`app.js` 里没有为本工程写死任何东西：
 浏览器里没有 `window.GlowNative` 时，这些功能整段不出现。
 
-产物：`GlowClock-UI-v1.8.0.apk`（374 KB，debug 签名，包名 `com.glowclock.webui`，minSdk 23 / target 34）。
+产物：`GlowClock-UI-v1.8.1.apk`（378 KB，debug 签名，包名 `com.glowclock.webui`，minSdk 23 / target 34）。
 
 > 包名和旧的 `android/`（`com.glowclock.app`）不同，两个可以同时装。
 > 两个图标都叫「辉光时钟」；日常只用这个用户版，开发者版不用可以不装。
@@ -33,8 +33,8 @@ WebView 没有 Web Bluetooth，所以本工程补了一个原生 GATT 客户端�
   `app` 块（`audience: developer`）属于旧原生包，互不干扰：
 
   ```json
-  "ui": { "version": "1.8.0", "versionCode": 2,
-          "file": "GlowClock-UI-v1.8.0.apk", "md5": "...", "size": 378655 }
+  "ui": { "version": "1.8.1", "versionCode": 3,
+          "file": "GlowClock-UI-v1.8.1.apk", "md5": "...", "size": 378655 }
   ```
 
 - 下载走 GitHub 直连，失败依次换 `gh-proxy.com`、`ghproxy.net`、`ghfast.top`；
@@ -99,26 +99,30 @@ powershell -ExecutionPolicy Bypass -File .\build_apk.ps1
 `aapt2` 不认中文路径，脚本会自己把 java / res / manifest / assets 复制到
 `%TEMP%\GlowClockWebApk` 再编译，最后把 APK 拷回本目录。
 
-装到手机：`adb install -r GlowClock-UI-v1.8.0.apk`，或者把 APK 传到手机点开安装
+装到手机：`adb install -r GlowClock-UI-v1.8.1.apk`，或者把 APK 传到手机点开安装
 （需要允许「安装未知来源应用」）。
 
 ## 发版（自更新要能真的用上）
 
-`release/` 里放四个资产，一起传到 GitHub Release：
+`prepare_update.ps1` 会生成 `update/` 作为**上传目录**（本地生成，已 gitignore），
+并把同一份内容同步进 `release/` 供提交：
 
 ```text
-GlowClock-UI-vX.Y.Z.apk     这个壳（用户版，清单 ui 块，audience: user）
-GlowClock-vX.Y.Z.apk        旧原生包（开发者版，清单 app 块，audience: developer）
-GlowClock-vX.Y.Z-app.bin    固件 OTA 镜像（两个 App 共用）
-update.json                 ui / app / firmware 的版本 + MD5 + size
+update/（上传这五个）
+  update.json                 schema 2：ui / app / firmware
+  GlowClock-UI-vX.Y.Z.apk     这个壳（用户版，ui 块，audience: user）
+  GlowClock-vX.Y.Z.apk        旧原生包（开发者版，app 块，audience: developer）
+  GlowClock-vX.Y.Z-app.bin    固件 OTA 镜像（两个 App 共用）
+  GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，App 不下）
 ```
 
 ```powershell
-# 1. 构建，产物拷进 release/
+# 1. 构建用户版，产物拷进 release/
 cd android-endfield; .\build_apk.ps1
-Copy-Item .\GlowClock-UI-v1.8.0.apk ..\release\
-# 2. 重新生成清单（自动带上 ui 块和 MD5/size）
+Copy-Item .\GlowClock-UI-v1.8.1.apk ..\release\
+# 2. 生成 update/ 和清单（自动带上 ui 块的 MD5/size）
 cd ..; powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
+# 3. 把 update/ 里的五个文件拖进 GitHub Release
 ```
 
 `prepare_update.ps1` 会从 `android-endfield/AndroidManifest.xml` 读这个壳的版本号；
@@ -175,11 +179,11 @@ android-endfield/
 ## 验证过的
 
 - `build_apk.ps1` 编译通过，`apksigner verify` v1 / v2 / v3 全过；
-- `aapt2 dump badging`：`com.glowclock.webui`、versionCode 2 / versionName 1.8.0、
+- `aapt2 dump badging`：`com.glowclock.webui`、versionCode 3 / versionName 1.8.1、
   label「辉光时钟」、启动 Activity、`REQUEST_INSTALL_PACKAGES`、minSdk 23 / targetSdk 34；
 - APK 里 25 个条目齐全，dex 里能查到 `MainActivity`、`UpdateClient`、`ApkProvider`、
   `savedDevice`、`checkUpdate`、`installUpdate`；
-- `release/update.json` 带 `ui` 块，MD5 与刚构建的 APK 一致；
+- `update/` 与 `release/` 里是同一份五个文件，`update.json` 的 `ui.md5` 与刚构建的 APK 一致；
 - `tools/bridge-test.mjs`（假原生桥，真固件 JSON 协议）**36 项全过**：
   选设备 → PIN → 连上 → 记住地址和 PIN → 设置页显示 → **重载页面后自动连接（不弹列表、不弹 PIN）**
   → 忘记（带确认）→ 检查更新 → 下载进度 100% → 调起安装
