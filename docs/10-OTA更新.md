@@ -40,7 +40,10 @@ update.json
 GlowClock-UI-vX.Y.Z.apk     用户版 APK
 GlowClock-vX.Y.Z.apk        开发者版 APK
 GlowClock-vX.Y.Z-app.bin    固件 OTA 镜像
+GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
 ```
+
+前四个是 OTA 必需资产；`-full.bin` 只是方便整片烧录，App 不会下载它。
 
 `update.json` 示例：
 
@@ -123,6 +126,7 @@ gh release create v1.8.0 `
   release\GlowClock-UI-v1.8.0.apk `
   release\GlowClock-v1.6.5.apk `
   release\GlowClock-v1.6.6-app.bin `
+  release\GlowClock-v1.6.6-full.bin `
   --title "GlowClock 1.8.0" `
   --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.6。"
 ```

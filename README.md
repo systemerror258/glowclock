@@ -124,6 +124,7 @@ update.json
 GlowClock-UI-vX.Y.Z.apk      用户版 APK（ui 块，面向用户）
 GlowClock-vX.Y.Z.apk         开发者版 APK（app 块，面向开发者）
 GlowClock-vX.Y.Z-app.bin     固件 OTA 镜像（两个 App 共用）
+GlowClock-vX.Y.Z-full.bin    整片镜像（配 USB 烧录用，不参与 OTA）
 ```
 
 `update.json` 把两个 App 分开写，并带上 `audience` 说明用途：
@@ -175,6 +176,7 @@ gh release create v1.8.0 `
   release\GlowClock-UI-v1.8.0.apk `
   release\GlowClock-v1.6.5.apk `
   release\GlowClock-v1.6.6-app.bin `
+  release\GlowClock-v1.6.6-full.bin `
   --title "GlowClock 1.8.0" `
   --notes "用户版：终末地界面；开发者版：原生 Java。固件 1.6.6。"
 ```
