@@ -426,7 +426,7 @@ function flashDone(button, label) {
 
 function friendlyError(error) {
   if (!error) return "未知错误";
-  if (error.name === "NotFoundError") return "没找到时钟。请确认已上电、蓝牙在广播，并靠近设备。";
+  if (error.name === "NotFoundError") return "没找到时钟。确认它已上电、蓝牙已打开。";
   if (error.name === "SecurityError") return "蓝牙被浏览器拦截。请用 HTTPS 打开本页，并允许蓝牙权限。";
   if (error.name === "NetworkError") return "蓝牙连接中断，请重新连接。";
   const map = {
@@ -852,7 +852,7 @@ function applyConfig() {
     if (!state.cal) {
       $("#calStep").textContent = calibrated
         ? "已校准。如果某一位不亮或错位，再校准一次就行。"
-        : "还没有校准。每块板有 10 颗 LED，对应 0-9 十层亚克力，先做一次数字 → LED 校准。";
+        : "还没校准。按提示做一次数字校准。";
     }
   }
 }
@@ -920,8 +920,7 @@ async function cmd(name, params = {}, timeout = 20000) {
 
 function guard() {
   if (ble.connected) return true;
-  notice("还没有连接时钟。点总览里的“连接蓝牙”。");
-  return false;
+  notice("还没有连接时钟。点总览里的“连接蓝牙”。");  return false;
 }
 
 async function refreshStatus(quiet = false) {
@@ -968,7 +967,7 @@ function askPin() {
       event.preventDefault();
       const pin = input.value.trim();
       if (!/^\d{6}$/.test(pin)) {
-        notice("PIN 是 6 位数字。时钟上显示成 12_34_56。");
+        notice("PIN 是 6 位数字。");
         return;
       }
       pinResolve?.(pin);
@@ -1311,7 +1310,7 @@ async function saveWifi() {
   const ssid = $("#ssidInput").value.trim();
   const pass = $("#passInput").value;
   if (!ssid) {
-    notice("先填 WiFi 名称，或者从上面扫出来的网络里点一行。");
+    notice("先填 WiFi 名称。");
     return;
   }
 

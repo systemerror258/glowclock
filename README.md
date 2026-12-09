@@ -1,4 +1,4 @@
-# 辉光时钟 · GlowClock
+﻿# 辉光时钟 · GlowClock
 
 基于现有 **LED_UNIT** 灯板原理图设计的 8 组亚克力数字时钟主控程序：
 
@@ -23,7 +23,7 @@
 | 面向 | 拿到时钟的人：配网、校时、显示、校准 | 开发/调试：改原生 Java、对照界面、出问题时的回退 |
 | 界面 | 终末地工业风，五个页面，跟随手机深浅色 | 原生 Java 单 Activity |
 | 包名 | `com.glowclock.webui` | `com.glowclock.app` |
-| 安装包 | [GlowClock-UI-v1.8.0.apk](release/GlowClock-UI-v1.8.0.apk) | [GlowClock-v1.6.5.apk](release/GlowClock-v1.6.5.apk) |
+| 安装包 | [GlowClock-UI-v1.8.1.apk](release/GlowClock-UI-v1.8.1.apk) | [GlowClock-v1.6.5.apk](release/GlowClock-v1.6.5.apk) |
 | 源码 | `app-endfield/` + `android-endfield/` | `app/` + `android/` |
 | OTA 清单块 | `ui`（`audience: user`） | `app`（`audience: developer`） |
 
@@ -75,9 +75,9 @@ backup/                   界面重做前的 PWA 快照
 ## 快速开始
 
 1. **接线**：按 [接线与硬件检查](docs/02-接线与硬件检查.md) 连接 ESP32、8 块灯板和电源。**先阅读 3.3 V / 5 V 评审**，现有灯板推荐使用 3.3 V 供电。
-2. **烧录**：安装 PlatformIO，执行 `pio run -t upload`；也可以直接烧 `release/GlowClock-v1.6.6-full.bin`（偏移 `0x0`）。若中文路径编译报 `cannot open map file`，改用 `firmware\build.ps1`。详见 [编译、烧录与配网](docs/04-编译烧录与配网.md)。
-3. **安装 App**：把 [GlowClock-UI-v1.8.0.apk](release/GlowClock-UI-v1.8.0.apk)（用户版）传到手机安装；打开后扫描 `GlowClock-XXXX`。界面说明见 [用户版 App](android-endfield/README.md)。
-4. **首次上电**：串口 115200 会打印 6 位 PIN；时钟也会尝试显示 PIN（格式 `12_34_56`，约 20 秒）。如果显示的数字与实际不符，以串口为准。
+2. **烧录**：安装 PlatformIO，执行 `pio run -t upload`；也可以直接烧 `release/GlowClock-v1.6.7-full.bin`（偏移 `0x0`）。若中文路径编译报 `cannot open map file`，改用 `firmware\build.ps1`。详见 [编译、烧录与配网](docs/04-编译烧录与配网.md)。
+3. **安装 App**：把 [GlowClock-UI-v1.8.1.apk](release/GlowClock-UI-v1.8.1.apk)（用户版）传到手机安装；打开后扫描 `GlowClock-XXXX`。界面说明见 [用户版 App](android-endfield/README.md)。
+4. **首次上电**：串口 115200 会打印 6 位 PIN；未配对时时钟会一直显示 PIN（格式 `12_34_56`），App 首次配对成功后自动恢复时间显示。如果显示的数字与实际不符，以串口为准。
 5. **连接**：App → 扫描蓝牙 → 选择时钟 → 输入 PIN → 配网 → 等待自动校时。
 6. **校准**：进入“校准”，逐个点亮 LED 并选择实际数字，保存。首次组装强烈建议做一次。
 
@@ -138,7 +138,7 @@ GlowClock-vX.Y.Z-full.bin    整片镜像（配 USB 烧录用，不参与 OTA）
     "package": "com.glowclock.webui",
     "version": "1.8.0",
     "versionCode": 2,
-    "file": "GlowClock-UI-v1.8.0.apk",
+    "file": "GlowClock-UI-v1.8.1.apk",
     "md5": "...",
     "size": 378655
   },
@@ -152,8 +152,8 @@ GlowClock-vX.Y.Z-full.bin    整片镜像（配 USB 烧录用，不参与 OTA）
     "md5": "..."
   },
   "firmware": {
-    "version": "1.6.6",
-    "file": "GlowClock-v1.6.6-app.bin",
+    "version": "1.6.7",
+    "file": "GlowClock-v1.6.7-app.bin",
     "md5": "..."
   }
 }
@@ -173,12 +173,12 @@ powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 ```powershell
 gh release create v1.8.0 `
   release\update.json `
-  release\GlowClock-UI-v1.8.0.apk `
+  release\GlowClock-UI-v1.8.1.apk `
   release\GlowClock-v1.6.5.apk `
-  release\GlowClock-v1.6.6-app.bin `
-  release\GlowClock-v1.6.6-full.bin `
+  release\GlowClock-v1.6.7-app.bin `
+  release\GlowClock-v1.6.7-full.bin `
   --title "GlowClock 1.8.0" `
-  --notes "用户版：终末地界面；开发者版：原生 Java。固件 1.6.6。"
+  --notes "用户版：终末地界面；开发者版：原生 Java。固件 1.6.7。"
 ```
 
 App 会优先直连 GitHub；失败后依次尝试 `gh-proxy.com`、`ghproxy.net`、`ghfast.top`。固件收到 GitHub 地址后也会按同样顺序重试。
@@ -202,10 +202,10 @@ App 会优先直连 GitHub；失败后依次尝试 `gh-proxy.com`、`ghproxy.net
 
 - 固件：PlatformIO `esp32s3` **编译通过**（ESP32-S3-DevKitC-1，8 MB Flash，
   Arduino core 2.0.17 / ArduinoJson 7.4.3 / NimBLE-Arduino 1.4.3）。
-  RAM 16.1%（52,796 B / 327,680 B），Flash 33.2%（1,108,741 B / 3,342,336 B），产物
+  RAM 16.1%（52,796 B / 327,680 B），Flash 33.2%（1,108,993 B / 3,342,336 B），产物
   `firmware/.pio/build/esp32s3/firmware.bin`。
-- 分发镜像：`release/GlowClock-v1.6.6-full.bin`（S3 整片，偏移 `0x0`）和
-  `release/GlowClock-v1.6.6-app.bin`，MD5 见 `release/update.json`。
+- 分发镜像：`release/GlowClock-v1.6.7-full.bin`（S3 整片，偏移 `0x0`）和
+  `release/GlowClock-v1.6.7-app.bin`，MD5 见 `release/update.json`。
 - 纯逻辑：`python tools/test_frame.py` 验证 74HC595 链顺序、位编码、时间布局，全部通过。
 - 用户版 App：`android-endfield/build_apk.ps1` 编译通过，`apksigner verify` v1/v2/v3 全过；
   `tools/bridge-test.mjs`（假原生桥 + 真 JSON 协议）36 项全过，
@@ -225,3 +225,4 @@ App 会优先直连 GitHub；失败后依次尝试 `gh-proxy.com`、`ghproxy.net
 - 时区使用固定偏移（如 UTC+08:00），不自动处理夏令时；有 DST 的地区需要手动切换或扩展 POSIX TZ。
 - BLE 使用 NimBLE + 静态 passkey（设备 PIN），启用 bonding/MITM/SC；App 内还有一层应用层 PIN。仍不建议把设备暴露在完全不受控的环境。
 - App 记住的 PIN 存在应用私有 `SharedPreferences` 中（未额外加密）；手机被 root 时可被读取。需要更高安全可改用 Android Keystore 加密。
+

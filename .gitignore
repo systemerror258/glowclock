@@ -29,3 +29,6 @@ firmware/*.bin
 android/SHA256SUMS.txt
 android-endfield/SHA256SUMS.txt
 firmware/SHA256SUMS.txt
+
+# local browser screenshot profile
+app-endfield/.shot-profile/

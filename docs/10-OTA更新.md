@@ -70,8 +70,8 @@ GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
     "md5": "APK 的 MD5"
   },
   "firmware": {
-    "version": "1.6.6",
-    "file": "GlowClock-v1.6.6-app.bin",
+    "version": "1.6.7",
+    "file": "GlowClock-v1.6.7-app.bin",
     "md5": "app.bin 的 MD5"
   }
 }
@@ -104,13 +104,13 @@ powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 python tools\make_update_manifest.py `
   --apk release\GlowClock-v1.6.5.apk `
   --ui-apk release\GlowClock-UI-v1.8.0.apk `
-  --firmware release\GlowClock-v1.6.6-app.bin `
-  --version 1.6.6 `
+  --firmware release\GlowClock-v1.6.7-app.bin `
+  --version 1.6.7 `
   --version-code 17 `
   --app-version 1.6.5 `
   --ui-version 1.8.0 `
   --ui-version-code 2 `
-  --firmware-version 1.6.6 `
+  --firmware-version 1.6.7 `
   --out release\update.json
 ```
 
@@ -125,10 +125,10 @@ gh release create v1.8.0 `
   release\update.json `
   release\GlowClock-UI-v1.8.0.apk `
   release\GlowClock-v1.6.5.apk `
-  release\GlowClock-v1.6.6-app.bin `
-  release\GlowClock-v1.6.6-full.bin `
+  release\GlowClock-v1.6.7-app.bin `
+  release\GlowClock-v1.6.7-full.bin `
   --title "GlowClock 1.8.0" `
-  --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.6。"
+  --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.7。"
 ```
 
 更新已有 Release：在网页上删除旧资产后重新上传，或新建一个版本号更大的 Release。
@@ -148,7 +148,7 @@ https://ghfast.top/ + 原始地址
 例如：
 
 ```text
-https://gh-proxy.com/https://github.com/systemerror258/glowclock/releases/latest/download/GlowClock-v1.6.6-app.bin
+https://gh-proxy.com/https://github.com/systemerror258/glowclock/releases/latest/download/GlowClock-v1.6.7-app.bin
 ```
 
 直连失败会自动切换；全部失败才报错。
@@ -163,10 +163,11 @@ https://gh-proxy.com/https://github.com/systemerror258/glowclock/releases/latest
 | APP 下载失败 | 换加速器；确认 APK 资产完整；`file` 与资产名一致 |
 | 固件 `url_too_long` | GitHub 地址 + 加速前缀不超过 900 字符 |
 | 固件一直失败 | 串口看 `[OTA] try` 和 `[OTA] mirror failed`；检查 WiFi |
-| 升级后 PIN 不显示 | 1.6.5+ 会在固件版本变化/恢复出厂时显示 20 秒 |
+| 未配对时不显示 PIN | 1.6.7+ 未配对会持续显示；配对成功后自动恢复时间 |
 
 ## 8. 安全
 
 - Release 是公开的，任何拿到地址的人都能下载 APK/固件；
 - 不要把 GitHub Token、签名 keystore、WiFi 密码写进仓库；
 - App 只校验 APK MD5，不校验固件签名；生产环境建议加固件签名校验。
+

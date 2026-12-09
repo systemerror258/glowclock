@@ -67,7 +67,7 @@
       <div class="gc-content">
         <div class="gc-head">
           <h1 class="ef-pair"><span class="ef-eyebrow slash">Overview</span><span>总览</span></h1>
-          <p class="ef-field gc-headmeta">8 组 · 64 位</p>
+          <p class="ef-field gc-headmeta">8 组灯板</p>
         </div>
 
         <section class="ef-panel gc-hero ef-in-power" style="--i: 0">
@@ -87,7 +87,7 @@
           <div class="ef-figs gc-figs">
             <div><b id="figRssi">—</b><span>信号 dBm</span></div>
             <div><b id="figAge">—</b><span>上次校时 / 分钟</span></div>
-            <div><b id="figCmd">00</b><span>本次命令 / 条</span></div>
+            <div><b id="figCmd">00</b><span>操作 / 条</span></div>
           </div>
 
           <div class="ef-actions gc-actions">
@@ -130,7 +130,7 @@
             <a class="gc-mini" href="#settings" data-nav="settings">全部</a>
           </div>
           <ol class="ef-records gc-records" id="ovLog"></ol>
-          <p class="ef-empty" id="ovLogEmpty">还没有操作记录。连接时钟后，每一条命令都会编号列在这里。</p>
+          <p class="ef-empty" id="ovLogEmpty">连接时钟后，操作会按顺序记在这里。</p>
         </section>
       </div>
     </section>
@@ -165,7 +165,7 @@
           </div>
           <ol class="ef-records gc-records" id="wifiList"></ol>
           <p class="ef-empty" id="wifiEmpty">
-            还没有扫描结果。点右上角“扫描”，这里会按信号强弱列出附近 2.4 GHz 的网络，点一行就填进下面的表单。
+            还没有扫描结果。点右上角“扫描”，再点一行就填进表单。
           </p>
         </section>
 
@@ -177,7 +177,7 @@
           <label class="field">
             <span>密码</span>
             <input id="passInput" type="password" maxlength="64" autocomplete="off" placeholder="开放网络留空" />
-            <small>密码只写进时钟的 NVS，不会上传到任何服务器。</small>
+            <small>只保存在时钟里，不会上传。</small>
           </label>
           <p class="ef-actions">
             <button class="ef-btn go gc-wide" id="saveWifiBtn" type="submit">保存并连接</button>
@@ -200,7 +200,7 @@
           </div>
           <div class="gc-boards is-labels" id="layoutBoards" role="group" aria-label="8 组灯板布局"></div>
           <p class="gc-note">
-            第 3、6 组是真实存在的灯板，只用来分隔，始终熄灭。小时、分钟、秒各占两组，前导零保留。
+            第 3、6 组是分隔板，始终熄灭。
           </p>
         </section>
 
@@ -213,7 +213,7 @@
             <label class="field">
               <span>图案</span>
               <input id="testPattern" maxlength="8" value="01234567" autocomplete="off" inputmode="text" />
-              <small>8 位，每位是 0-9 或 _（熄灭）。显示后 30 秒自动恢复正常。</small>
+              <small>0-9 或 _（熄灭），30 秒后自动恢复。</small>
             </label>
             <div class="ef-actions gc-actions">
               <button class="ef-btn go" id="testPatternBtn" type="submit">显示图案</button>
@@ -228,7 +228,7 @@
             <h2 class="ef-pair"><span class="ef-eyebrow slash">Night</span><span>夜间熄灭</span></h2>
           </div>
           <label class="ef-setting">
-            <span><b>到点自动熄灭</b><small>熄灯期间整排灯板关闭，早晨按下面的时间恢复。</small></span>
+            <span><b>到点自动熄灭</b><small>到点熄灭，按下面的时间恢复。</small></span>
             <input class="ef-switch" id="nightEnabled" type="checkbox" role="switch" />
           </label>
           <form class="ef-form gc-form gc-night" id="nightForm" autocomplete="off">
@@ -254,7 +254,7 @@
             <li><span>定位城市</span><span class="ef-field" id="envCity">—</span></li>
           </ul>
           <label class="ef-setting">
-            <span><b>在灯板上显示环境信息</b><small>联网后按公网 IP 定位，再向 Open-Meteo 取温度、湿度和空气质量；不需要外接传感器。触摸单击会在日期、环境、时间之间切换。</small></span>
+            <span><b>在灯板上显示环境信息</b><small>联网后自动取本地天气，单击触摸键切换显示。</small></span>
             <input class="ef-switch" id="envEnabled" type="checkbox" role="switch" />
           </label>
           <form class="ef-form gc-form" id="envForm" autocomplete="off">
@@ -296,7 +296,7 @@
 
           <div class="gc-led">
             <p class="gc-lednum" id="calLedBig" aria-hidden="true">—</p>
-            <p class="gc-ledtext" id="calStep">尚未开始。开始后，时钟会逐个点亮每块板上的第 1-10 颗 LED。</p>
+            <p class="gc-ledtext" id="calStep">开始后，按提示把每颗灯对应到数字。</p>
           </div>
 
           <div class="gc-digits" id="calDigits" role="group" aria-label="选择实际亮起的数字"></div>
@@ -320,7 +320,7 @@
 
           <div class="gc-led">
             <p class="gc-lednum" id="boardBig" aria-hidden="true">—</p>
-            <p class="gc-ledtext" id="boardStep">只有接线顺序与默认不同时才需要。开始后，逐个点亮每块物理板。</p>
+            <p class="gc-ledtext" id="boardStep">接线顺序和默认不同时才需要。</p>
           </div>
 
           <div class="gc-digits" id="boardPositions" role="group" aria-label="选择这块板在整排中的位置"></div>
@@ -350,7 +350,7 @@
             <label><input type="radio" name="theme" value="light" /><span>浅色</span></label>
             <label><input type="radio" name="theme" value="dark" /><span>深色</span></label>
           </div>
-          <p class="gc-note">跟随系统时，手机切到深色这里也跟着切，状态栏一起变。上面的“深浅”按钮是临时切换，会记成浅色或深色。</p>
+          <p class="gc-note">默认跟随手机深浅色；“深浅”按钮可临时切换。</p>
         </section>
 
         <form class="ef-form gc-form" id="timeForm" autocomplete="off">
@@ -358,12 +358,12 @@
           <label class="field">
             <span>时区</span>
             <select id="tzSelect"></select>
-            <small>中国标准时间选 UTC+08:00。设备不处理夏令时。</small>
+            <small>中国大陆选 UTC+08:00。</small>
           </label>
           <label class="field">
             <span>NTP 服务器</span>
             <input id="ntpInput" maxlength="63" placeholder="ntp.aliyun.com" />
-            <small>联网后自动校时，之后每 6 小时重新同步一次；主服务器不通时时钟会自己换公共服务器重试。</small>
+            <small>联网自动校时，每 6 小时一次。</small>
           </label>
           <div class="gc-chips" id="ntpChips" role="group" aria-label="公共 NTP 服务器"></div>
           <p class="ef-actions">
@@ -376,7 +376,7 @@
           <label class="field">
             <span>新 PIN</span>
             <input id="newPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 位数字，例如 123456" />
-            <small>首次上电时 PIN 会显示在时钟上（12_34_56，约 20 秒），也可以用 USB 串口发 <code>pin</code> 查看。</small>
+            <small>首次上电时 PIN 会在时钟上显示约 20 秒。</small>
           </label>
           <p class="ef-actions">
             <button class="ef-btn gc-wide" id="changePinBtn" type="submit">修改 PIN</button>
@@ -402,7 +402,7 @@
           <ul class="ef-ledger gc-ledger">
             <li><span>固件版本</span><span class="ef-field" id="setFw">—</span></li>
             <li><span>当前名称</span><span class="ef-field" id="setName">—</span></li>
-            <li><span>本次命令</span><span class="ef-field" id="setCmd">0 条</span></li>
+            <li><span>本次操作</span><span class="ef-field" id="setCmd">0 条</span></li>
           </ul>
           <div class="ef-actions gc-actions">
             <button class="ef-btn" id="rebootBtn" type="button">重启时钟</button>
@@ -410,7 +410,7 @@
           <div class="gc-danger">
             <p class="ef-eyebrow slash">Danger</p>
             <button class="ef-btn danger gc-wide" id="factoryBtn" type="button">恢复出厂设置</button>
-            <p class="gc-note">会清掉 WiFi、PIN、校准和时区，并重新生成 PIN。这一步不能撤销。</p>
+            <p class="gc-note">会清空 WiFi、PIN、校准和时区，不能撤销。</p>
           </div>
         </section>
 
@@ -426,7 +426,7 @@
               <li><span>地址</span><span class="ef-field" id="savedAddress">—</span></li>
             </ul>
             <label class="ef-setting">
-              <span><b>启动时自动连接</b><small>打开 App 后直接连这台时钟，用记住的 PIN 解锁。</small></span>
+              <span><b>启动时自动连接</b><small>打开 App 直接连这台时钟。</small></span>
               <input class="ef-switch" id="autoConnect" type="checkbox" role="switch" />
             </label>
             <div class="ef-actions gc-actions">
@@ -434,7 +434,7 @@
             </div>
           </div>
           <p class="ef-empty" id="savedEmpty">
-            还没有记住的时钟。连上并解锁一次之后，设备和 PIN 会存在这台手机上，下次打开就能自动连接。
+            还没有记住的时钟。连上并解锁一次就会记住。
           </p>
         </section>
 
@@ -447,7 +447,7 @@
             <li><span>当前版本</span><span class="ef-field" id="updateCurrent">—</span></li>
             <li><span>最新版本</span><span class="ef-field" id="updateLatest">—</span></li>
           </ul>
-          <p class="gc-note" id="updateNote">从 GitHub Releases 取更新，下载完成后交给系统安装器。</p>
+          <p class="gc-note" id="updateNote">有新版本时在这里下载安装。</p>
           <div class="ef-progress gc-progress" id="updateProgress" hidden>
             <span class="ef-eyebrow">Download / 下载中</span>
             <span class="ef-field" id="updatePct">000%</span>
@@ -465,7 +465,7 @@
               <li><span>最新固件</span><span class="ef-field" id="fwLatest">—</span></li>
             </ul>
             <p class="gc-note" id="fwNote">
-              固件由时钟自己通过 WiFi 下载，App 只把下载地址发给它。整个过程约 1 分钟，期间蓝牙会断开，升级完成后自动重连。
+              时钟自己联网下载，约 1 分钟，期间蓝牙会断开。
             </p>
             <div class="ef-actions gc-actions">
               <button class="ef-btn" id="firmwareBtn" type="button" hidden>升级固件</button>
@@ -479,11 +479,11 @@
             <button class="gc-mini" id="clearLogBtn" type="button">清空</button>
           </div>
           <ol class="ef-records gc-records" id="setLog"></ol>
-          <p class="ef-empty" id="setLogEmpty">还没有命令记录。连接时钟后，发出的每条命令和它的结果都会留在这里。</p>
+          <p class="ef-empty" id="setLogEmpty">连接时钟后，每次操作都会记在这里。</p>
         </section>
 
         <p class="gc-foot">
-          <span>辉光时钟 PWA · <span id="pwaVersion">v1.6.5</span></span>
+          <span>辉光时钟 · <span id="pwaVersion">v1.6.5</span></span>
           <button class="gc-mini" id="installBtn" type="button" hidden>安装到桌面</button>
         </p>
       </div>
@@ -504,7 +504,7 @@
         <form method="dialog" id="pinFormDialog">
           <p class="ef-eyebrow slash">Pairing</p>
           <h2 id="pinTitle">输入配对 PIN</h2>
-          <p>首次上电时，时钟会显示 6 位数字（格式 12_34_56，约 20 秒）；也可以从 USB 串口日志里看。</p>
+          <p>PIN 会显示在时钟上，约 20 秒。</p>
           <input class="gc-pin" id="pinInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="六位数字 PIN" />
           <p class="ef-actions">
             <button class="ef-btn small" type="button" id="pinCancel">取消</button>

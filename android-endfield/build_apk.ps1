@@ -14,7 +14,7 @@
 param(
     [string]$Sdk = "D:\AndroidDev\sdk",
     [string]$Jdk = "D:\AndroidDev\jdk-17",
-    [string]$Output = "GlowClock-UI-v1.8.0.apk"
+    [string]$Output = "GlowClock-UI-v1.8.1.apk"
 )
 
 $ErrorActionPreference = "Stop"
@@ -87,8 +87,8 @@ Write-Host "3/7 link resources + assets"
     --java "$Build\gen" `
     --min-sdk-version 23 `
     --target-sdk-version 34 `
-    --version-code 2 `
-    --version-name 1.8.0
+    --version-code 3 `
+    --version-name 1.8.1
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 Write-Host "4/7 compile java"

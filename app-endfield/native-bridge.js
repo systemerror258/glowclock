@@ -231,7 +231,7 @@
     clearTimeout(scanTimer);
     scanTimer = setTimeout(() => {
       if (picker && seen.size === 0) {
-        note.textContent = "还没找到时钟。确认它已上电、蓝牙在广播，然后取消重新连接。";
+        note.textContent = "还没找到时钟，确认它已上电后重试。";
       }
     }, SCAN_MS);
     return new Promise((resolve, reject) => {
@@ -263,7 +263,7 @@
       if (!picker) return;
       clearTimeout(scanTimer);
       if (seen.size === 0) {
-        note.textContent = msg && msg.message ? msg.message : "没有发现时钟。确认它已上电，再取消后重新连接。";
+        note.textContent = msg && msg.message ? msg.message : "没有发现时钟，确认它已上电后重试。";
       } else {
         note.hidden = true;
       }
