@@ -1,5 +1,19 @@
 {
+  "schema": 2,
+  "ui": {
+    "audience": "user",
+    "label": "辉光时钟",
+    "package": "com.glowclock.webui",
+    "version": "1.8.0",
+    "versionCode": 2,
+    "file": "GlowClock-UI-v1.8.0.apk",
+    "md5": "fd2452278013cce546c15e4747d01611",
+    "size": 378655
+  },
   "app": {
+    "audience": "developer",
+    "label": "辉光时钟 · 开发者版",
+    "package": "com.glowclock.app",
     "version": "1.6.5",
     "versionCode": 17,
     "file": "GlowClock-v1.6.5.apk",
