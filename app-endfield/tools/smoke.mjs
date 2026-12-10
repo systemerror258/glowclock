@@ -98,6 +98,13 @@ async function main() {
     : fail("tab bar does not have 5 items");
   (await evalJs("document.fonts.check('16px Saira')")) ? pass("Saira loaded") : fail("Saira is not available");
 
+  // a fresh profile opens the first-run setup; dismiss it before the tab checks
+  if (!(await evalJs("document.getElementById('scr-onboard').hidden"))) {
+    await evalJs("document.querySelector('#onboardSkip').click()");
+    await sleep(400);
+    pass("first-run setup dismissed");
+  }
+
   console.log("navigation");
   for (const name of ["network", "display", "calib", "settings", "overview"]) {
     await evalJs(`document.querySelector('[data-tab="${name}"]').click()`);

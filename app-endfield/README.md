@@ -73,9 +73,9 @@ app-endfield/
   fonts/Saira-Variable.ttf  自托管 Saira，含宽度轴；许可证在同目录
   manifest.webmanifest  PWA 清单（纸色底、纸色状态栏）
   sw.js                 离线缓存，列出上面所有资源
-  icon.svg / icon-192.png / icon-512.png   纸底 + 8 根灯条 + 一块琥珀色 + 右下切角
+  icon.svg / icon-192.png / icon-512.png   墨底 + 纸色七段 8 + 琥珀条 + 右下切角（方案 B）
   screenshots/          390×844、2 倍像素的浅色 / 深色截图，以及整页长图
-  tools/make_icons.py   生成图标
+  tools/make_icons.py   生成图标（候选方案见 icon-options/）
   tools/shoot.mjs       无头浏览器截图（验收用，不打包）
   tools/smoke.mjs       冒烟测试：导航、拦截提示、对话框、深浅、三种宽度
 ```

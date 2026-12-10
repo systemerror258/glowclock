@@ -4,10 +4,10 @@
     "audience": "user",
     "label": "辉光时钟",
     "package": "com.glowclock.webui",
-    "version": "1.8.3",
-    "versionCode": 5,
-    "file": "GlowClock-UI-v1.8.3.apk",
-    "md5": "61f5cc43d72cbca4c095a70ca023bfc2",
+    "version": "1.8.4",
+    "versionCode": 6,
+    "file": "GlowClock-UI-v1.8.4.apk",
+    "md5": "b27064ae16ca3f686ad148f69e1da06c",
     "size": 382751
   },
   "app": {

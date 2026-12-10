@@ -54,9 +54,9 @@ GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
     "audience": "user",
     "label": "辉光时钟",
     "package": "com.glowclock.webui",
-    "version": "1.8.3",
-    "versionCode": 5,
-    "file": "GlowClock-UI-v1.8.3.apk",
+    "version": "1.8.4",
+    "versionCode": 6,
+    "file": "GlowClock-UI-v1.8.4.apk",
     "md5": "APK 的 MD5",
     "size": 382751
   },
@@ -117,13 +117,13 @@ update/
 ```powershell
 python tools\make_update_manifest.py `
   --apk release\GlowClock-v1.6.6.apk `
-  --ui-apk release\GlowClock-UI-v1.8.3.apk `
+  --ui-apk release\GlowClock-UI-v1.8.4.apk `
   --firmware release\GlowClock-v1.6.8-app.bin `
   --version 1.6.8 `
   --version-code 18 `
   --app-version 1.6.6 `
-  --ui-version 1.8.3 `
-  --ui-version-code 5 `
+  --ui-version 1.8.4 `
+  --ui-version-code 6 `
   --firmware-version 1.6.8 `
   --out update\update.json
 ```
@@ -134,16 +134,16 @@ python tools\make_update_manifest.py `
 
 ## 5. 发布
 
-用 GitHub 网页创建 Release，标签例如 `v1.8.3`，上传 `update/` 里的五个文件；或使用 `gh`：
+用 GitHub 网页创建 Release，标签例如 `v1.8.4`，上传 `update/` 里的五个文件；或使用 `gh`：
 
 ```powershell
-gh release create v1.8.3 `
+gh release create v1.8.4 `
   update\update.json `
-  update\GlowClock-UI-v1.8.3.apk `
+  update\GlowClock-UI-v1.8.4.apk `
   update\GlowClock-v1.6.6.apk `
   update\GlowClock-v1.6.8-app.bin `
   update\GlowClock-v1.6.8-full.bin `
-  --title "GlowClock 1.8.3" `
+  --title "GlowClock 1.8.4" `
   --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.8。"
 ```
 

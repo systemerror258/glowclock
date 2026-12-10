@@ -43,7 +43,7 @@ class UpdateClient {
     };
     private static final String USER_AGENT =
             "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) "
-                    + "Chrome/120.0 Mobile Safari/537.36 GlowClockUI/1.8.3";
+                    + "Chrome/120.0 Mobile Safari/537.36 GlowClockUI/1.8.4";
 
     interface Listener {
         void onChecked(JSONObject result);
