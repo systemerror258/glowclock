@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /* GlowClock BLE companion (Web Bluetooth / PWA), endfield-flavoured UI.
  * Works on Android Chrome/Edge and desktop Chrome. iOS Safari does not expose
@@ -565,7 +565,8 @@ function wireTheme() {
 /* navigation                                                                */
 /* ------------------------------------------------------------------------- */
 
-function nav(name, { push = true } = {}) {
+function nav(name, { push = true, force = false } = {}) {
+  if (onboard.active && !force) return;
   if (!SCREENS.includes(name)) name = "overview";
   state.screen = name;
   $$(".gc-screen").forEach((section) => (section.hidden = section.id !== `scr-${name}`));
@@ -877,6 +878,7 @@ function setConnectedUI(connected) {
   $("#connectBtn").textContent = connected ? "断开蓝牙" : "连接蓝牙";
   $("#connectBtn").classList.toggle("go", !connected);
   $("#syncNowBtn").classList.toggle("go", connected);
+  setOnboardChip("onboardBtState", connected ? "已连接" : "未连接", connected);
   const info = state.info;
   $("#cmdState").textContent = connected ? info?.name || "GlowClock" : "未连接";
   $("#cmdState").title = connected && info?.fw ? `固件 v${info.fw}` : "";
@@ -1094,6 +1096,7 @@ async function connectFlow({ auto = false, quiet = false } = {}) {
     }
     toast(auto ? "已自动连接记住的时钟" : "蓝牙已连接");
     await refreshAll();
+    if (onboard.active && onboard.step === 1) showOnboardStep(2);
     playEntrance();
   } catch (error) {
     if (auto) {
@@ -1274,6 +1277,99 @@ async function upgradeFirmware() {
 }
 
 /* ------------------------------------------------------------------------- */
+/* first-run setup: 连接蓝牙 → 配置 WiFi → 进入主页                            */
+/* ------------------------------------------------------------------------- */
+
+const ONBOARD_KEY = "onboarded";
+const onboard = { active: false, step: 0 };
+
+function onboardingNeeded() {
+  try {
+    if (localStorage.getItem(ONBOARD_KEY) === "1") return false;
+  } catch {
+    return false;
+  }
+  // someone who already has a clock remembered has clearly done this before
+  return !window.GlowNative?.saved?.();
+}
+
+function setOnboardChip(id, text, done) {
+  const chip = $(`#${id}`);
+  if (!chip) return;
+  chip.textContent = text;
+  chip.className = done ? "ef-state" : "ef-state is-draft";
+}
+
+function showOnboardStep(step) {
+  onboard.step = step;
+  for (let index = 1; index <= 3; index += 1) {
+    const panel = $(`#onboardStep${index}`);
+    if (panel) panel.hidden = index !== step;
+  }
+  $$("#onboardSteps li").forEach((item, index) => {
+    const number = index + 1;
+    item.classList.toggle("is-done", number < step);
+    if (number === step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+  if (step === 3) fillOnboardSummary();
+  window.scrollTo(0, 0);
+}
+
+function fillOnboardSummary() {
+  $("#onboardDevice").textContent = state.info?.name || "—";
+  $("#onboardWifi").textContent = state.status?.wifi?.ssid || "—";
+  $("#onboardTime").textContent = state.status?.time?.synced ? "已校时" : "等待校时";
+}
+
+function startOnboarding() {
+  onboard.active = true;
+  document.body.classList.add("is-onboarding");
+  $$(".gc-screen").forEach((section) => (section.hidden = section.id !== "scr-onboard"));
+  $("#scr-onboard").hidden = false;
+  setOnboardChip("onboardBtState", ble.connected ? "已连接" : "未连接", ble.connected);
+  showOnboardStep(ble.connected ? 2 : 1);
+  if (ble.connected) refreshStatus(true).catch(() => {});
+}
+
+function endOnboarding() {
+  onboard.active = false;
+  try {
+    localStorage.setItem(ONBOARD_KEY, "1");
+  } catch {}
+  document.body.classList.remove("is-onboarding");
+  nav("overview", { push: false, force: true });
+}
+
+async function connectFromOnboard() {
+  if (ble.connected) {
+    showOnboardStep(2);
+    return;
+  }
+  await connectFlow();
+  if (ble.connected) showOnboardStep(2);
+}
+
+async function saveOnboardWifi() {
+  if (!guard()) return;
+  const ssid = $("#onboardSsid").value.trim();
+  const saved = await pushWifi(ssid, $("#onboardPass").value, $("#onboardWifiBtn"));
+  if (!saved) return;
+  setOnboardChip("onboardWifiState", "已保存", true);
+  showOnboardStep(3);
+  setTimeout(() => {
+    refreshStatus(true)
+      .then(() => {
+        if (onboard.active) {
+          fillOnboardSummary();
+          if (state.status?.wifi?.connected) setOnboardChip("onboardWifiState", "已连接", true);
+        }
+      })
+      .catch(() => {});
+  }, 1800);
+}
+
+/* ------------------------------------------------------------------------- */
 /* wifi                                                                      */
 /* ------------------------------------------------------------------------- */
 
@@ -1347,16 +1443,11 @@ async function scanWifi() {
   }
 }
 
-async function saveWifi() {
-  if (!guard()) return;
-  const ssid = $("#ssidInput").value.trim();
-  const pass = $("#passInput").value;
+async function pushWifi(ssid, pass, button) {
   if (!ssid) {
     notice("先填 WiFi 名称。");
-    return;
+    return false;
   }
-
-  const button = $("#saveWifiBtn");
   setBusy(button, true, "保存中…");
   try {
     await cmd("wifi.set", { ssid, pass }, 15000);
@@ -1365,10 +1456,21 @@ async function saveWifi() {
     toast("已写入，时钟正在连接 WiFi");
     setTimeout(() => refreshStatus(true).catch(() => {}), 1800);
     setTimeout(() => refreshStatus(true).catch(() => {}), 6000);
+    return true;
   } catch (error) {
     notice(friendlyError(error));
+    return false;
   } finally {
     setBusy(button, false);
+  }
+}
+
+async function saveWifi() {
+  if (!guard()) return;
+  const saved = await pushWifi($("#ssidInput").value.trim(), $("#passInput").value, $("#saveWifiBtn"));
+  if (saved && onboard.active) {
+    await refreshStatus(true).catch(() => {});
+    showOnboardStep(3);
   }
 }
 
@@ -2023,6 +2125,17 @@ function bindUI() {
   });
   $("#ntpInput").addEventListener("input", syncNtpChips);
 
+  // first-run setup
+  $("#onboardConnectBtn").addEventListener("click", connectFromOnboard);
+  $("#onboardWifiForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveOnboardWifi();
+  });
+  $("#onboardWifiSkip").addEventListener("click", () => showOnboardStep(3));
+  $("#onboardSkip").addEventListener("click", endOnboarding);
+  $("#onboardFinishBtn").addEventListener("click", endOnboarding);
+  $("#replayOnboardBtn").addEventListener("click", () => startOnboarding());
+
   $("#clearLogBtn").addEventListener("click", () => {
     state.log = [];
     state.logSeq = 0;
@@ -2130,6 +2243,9 @@ function init() {
 
   const initial = (location.hash || "").replace("#", "");
   nav(SCREENS.includes(initial) ? initial : "overview", { push: false });
+
+  // first run: connect → WiFi → home. Skipped for a clock that is already remembered.
+  if (onboardingNeeded()) setTimeout(startOnboarding, 0);
 }
 
 /* the Android shell adds these panels and the saved-device / update calls */

@@ -34,6 +34,11 @@ const MOCK = `(() => {
   };
 
   window.__calls = {};
+  // most of the flow assumes the first-run setup is already done; the onboarding
+  // scenario asks for it explicitly with ?onboard=1
+  try {
+    if (!location.search.includes("onboard")) localStorage.setItem("onboarded", "1");
+  } catch (e) {}
   const state = { authed: false, buffer: "" };
   const enc = (s) => btoa(unescape(encodeURIComponent(s)));
   const dec = (s) => decodeURIComponent(escape(atob(s)));
@@ -481,6 +486,55 @@ async function main() {
   (await evalJs("document.documentElement.dataset.theme")) === "light"
     ? pass("back to following the phone")
     : fail("could not return to system mode");
+
+  console.log("first-run setup");
+  await evalJs("localStorage.removeItem('onboarded'); localStorage.removeItem('__mock_saved')");
+  await page("Page.navigate", { url: `${BASE}?onboard=1` });
+  await sleep(1500);
+  (await evalJs("document.getElementById('scr-onboard').hidden")) === false
+    ? pass("setup shows on a fresh install")
+    : fail("setup did not show");
+  (await evalJs("document.querySelector('#onboardSteps li[aria-current=\"step\"] b').textContent")) === "01"
+    ? pass("starts on step 01")
+    : fail("wrong first step");
+  await shot("onboard-1");
+
+  await evalJs("document.querySelector('#onboardConnectBtn').click()");
+  await sleep(600);
+  (await evalJs("document.querySelector('#deviceDialog').open"))
+    ? pass("step 01 opens the device picker")
+    : fail("picker did not open");
+  await evalJs("document.querySelectorAll('#deviceList li button')[0].click()");
+  await sleep(600);
+  await evalJs("document.querySelector('#pinInput').value='123456'; document.querySelector('#pinFormDialog').requestSubmit()");
+  await sleep(2000);
+  (await evalJs("document.querySelector('#onboardSteps li[aria-current=\"step\"] b').textContent")) === "02"
+    ? pass("connected: moved to step 02")
+    : fail(`step reads ${await evalJs("document.querySelector('#onboardSteps li[aria-current=\"step\"] b').textContent")}`);
+  await shot("onboard-2");
+
+  await evalJs("document.querySelector('#onboardSsid').value='Home-2.4G'; document.querySelector('#onboardPass').value='secret123'");
+  await evalJs("document.querySelector('#onboardWifiForm').requestSubmit()");
+  await sleep(1200);
+  (await evalJs("document.querySelector('#onboardSteps li[aria-current=\"step\"] b').textContent")) === "03"
+    ? pass("saved WiFi: moved to step 03")
+    : fail("did not reach step 03");
+  (await evalJs("document.querySelector('#onboardDevice').textContent")) === "GlowClock-A1B2"
+    ? pass("summary lists the clock")
+    : fail("summary missing the clock");
+  await shot("onboard-3");
+
+  await evalJs("document.querySelector('#onboardFinishBtn').click()");
+  await sleep(600);
+  (await evalJs("document.getElementById('scr-overview').hidden")) === false
+    ? pass("进入主页 shows the overview")
+    : fail("overview is not shown after setup");
+  (await evalJs("getComputedStyle(document.querySelector('.ef-tabbar')).display")) !== "none"
+    ? pass("tab bar is back")
+    : fail("tab bar is still hidden");
+  (await evalJs("localStorage.getItem('onboarded')")) === "1"
+    ? pass("setup is remembered")
+    : fail("setup flag not stored");
 
   await browser.send("Target.closeTarget", { targetId }).catch(() => {});
   browser.close();

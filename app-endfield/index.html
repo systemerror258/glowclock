@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN" data-ef-variant="site" data-ef-cut="standard">
   <head>
     <meta charset="utf-8" />
@@ -484,8 +484,78 @@
 
         <p class="gc-foot">
           <span>辉光时钟 · <span id="pwaVersion">v1.6.5</span></span>
-          <button class="gc-mini" id="installBtn" type="button" hidden>安装到桌面</button>
+          <span class="gc-foot-acts">
+            <button class="gc-mini" id="replayOnboardBtn" type="button">重新看引导</button>
+            <button class="gc-mini" id="installBtn" type="button" hidden>安装到桌面</button>
+          </span>
         </p>
+      </div>
+    </section>
+
+    <!-- ============================== 首次设置（引导） ============================== -->
+    <section class="gc-screen" id="scr-onboard" aria-label="首次设置" hidden>
+      <header class="ef-topbar">
+        <h1 class="ef-pair"><span class="ef-eyebrow slash">Setup</span><span>首次设置</span></h1>
+        <button class="ef-btn small" id="onboardSkip" type="button">跳过</button>
+      </header>
+
+      <div class="gc-content">
+        <ol class="gc-steps" id="onboardSteps" aria-label="设置步骤">
+          <li aria-current="step"><b>01</b><span>连接蓝牙</span></li>
+          <li><b>02</b><span>配置 WiFi</span></li>
+          <li><b>03</b><span>完成</span></li>
+        </ol>
+
+        <section class="ef-panel" id="onboardStep1">
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Step 01</span><span>连接蓝牙</span></h2>
+            <span class="ef-state is-draft" id="onboardBtState">未连接</span>
+          </div>
+          <p class="gc-note">先把时钟接上电源，手机靠近它，再点下面的按钮。第一次需要输入 6 位 PIN。</p>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn go gc-wide" id="onboardConnectBtn" type="button">连接蓝牙</button>
+          </div>
+        </section>
+
+        <section class="ef-panel" id="onboardStep2" hidden>
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Step 02</span><span>配置 WiFi</span></h2>
+            <span class="ef-state is-draft" id="onboardWifiState">未配置</span>
+          </div>
+          <p class="gc-note">时钟只支持 2.4 GHz 网络。连上后会自己校时。</p>
+          <form class="ef-form gc-form" id="onboardWifiForm" autocomplete="off">
+            <label class="field">
+              <span>WiFi 名称</span>
+              <input id="onboardSsid" maxlength="32" autocomplete="off" placeholder="例如 Home-2.4G" />
+            </label>
+            <label class="field">
+              <span>密码</span>
+              <input id="onboardPass" type="password" maxlength="64" autocomplete="off" placeholder="开放网络留空" />
+            </label>
+            <p class="ef-actions">
+              <button class="ef-btn go gc-wide" id="onboardWifiBtn" type="submit">保存并连接</button>
+            </p>
+          </form>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn" id="onboardWifiSkip" type="button">稍后再设</button>
+          </div>
+        </section>
+
+        <section class="ef-panel" id="onboardStep3" hidden>
+          <div class="gc-panelhead">
+            <h2 class="ef-pair"><span class="ef-eyebrow slash">Step 03</span><span>完成</span></h2>
+            <span class="ef-state" id="onboardDoneState">已就绪</span>
+          </div>
+          <ul class="ef-ledger gc-ledger">
+            <li><span>时钟</span><span class="ef-field" id="onboardDevice">—</span></li>
+            <li><span>WiFi</span><span class="ef-field" id="onboardWifi">—</span></li>
+            <li><span>校时</span><span class="ef-field" id="onboardTime">—</span></li>
+          </ul>
+          <p class="gc-note">以后打开 App 会自动连上这台时钟，不用再设一遍。</p>
+          <div class="ef-actions gc-actions">
+            <button class="ef-btn go gc-wide" id="onboardFinishBtn" type="button">进入主页</button>
+          </div>
+        </section>
       </div>
     </section>
 

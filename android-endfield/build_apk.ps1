@@ -1,4 +1,4 @@
-﻿# Build the GlowClock WebView APK (endfield UI) with the Android command-line tools.
+# Build the GlowClock WebView APK (endfield UI) with the Android command-line tools.
 #
 # Prerequisites:
 #   - JDK 17
@@ -87,8 +87,8 @@ Write-Host "3/7 link resources + assets"
     --java "$Build\gen" `
     --min-sdk-version 23 `
     --target-sdk-version 34 `
-    --version-code 3 `
-    --version-name 1.8.1
+    --version-code 4 `
+    --version-name 1.8.2
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 Write-Host "4/7 compile java"

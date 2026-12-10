@@ -309,6 +309,13 @@ button.ef-record:is(:hover, :focus-visible, :active) > * {
   font-size: 0.8rem;
   line-height: 1.7;
 }
+/* a note that introduces the fields below it, or follows a table */
+.gc-panelhead + .gc-note {
+  margin-bottom: 0.9rem;
+}
+.gc-ledger + .gc-note {
+  margin-top: 0.8rem;
+}
 
 /* signal bars in a scan row: four hairlines, no icon font */
 .gc-bars {
@@ -507,6 +514,66 @@ button.ef-record:is(:hover, :focus-visible, :active) > * {
 }
 #deviceList:empty {
   display: none;
+}
+
+/* ---------- first-run setup ---------- */
+
+body.is-onboarding {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+body.is-onboarding .ef-tabbar {
+  display: none;
+}
+
+.gc-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ef-ink);
+}
+.gc-steps li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.65rem 0.45rem;
+  border-left: 1px solid var(--ef-rule);
+  background: var(--ef-chip);
+  transition: background-color 0.28s var(--ef-mech), color 0.28s var(--ef-mech);
+}
+.gc-steps li:first-child {
+  border-left: 0;
+}
+.gc-steps b {
+  font: 800 1.15rem/1 var(--ef-font-ui);
+  font-stretch: var(--ef-wide);
+  font-variant-numeric: tabular-nums;
+}
+.gc-steps span {
+  color: var(--ef-ink-2);
+  font-size: 0.72rem;
+}
+.gc-steps li[aria-current="step"] {
+  background: var(--ef-signal);
+  color: var(--ef-on-signal);
+}
+.gc-steps li[aria-current="step"] span,
+.gc-steps li[aria-current="step"] b {
+  color: var(--ef-on-signal);
+}
+.gc-steps li.is-done {
+  background: var(--ef-ink);
+  color: var(--ef-panel);
+}
+.gc-steps li.is-done span {
+  color: var(--ef-panel);
+}
+
+.gc-foot-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
 }
 
 /* ---------- footnote ---------- */

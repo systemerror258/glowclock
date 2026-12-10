@@ -424,6 +424,8 @@
       cancel();
       return true;
     }
+    // stay in the first-run flow rather than dropping the user into the app
+    if (!$("#scr-onboard")?.hidden) return true;
     if (overviewScreen && !overviewScreen.hidden) return false;
     const home = document.querySelector('[data-tab="overview"]');
     if (home) home.click();
