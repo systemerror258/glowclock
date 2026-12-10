@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN" data-ef-variant="site" data-ef-cut="standard">
   <head>
     <meta charset="utf-8" />
@@ -504,13 +504,26 @@
         <form method="dialog" id="pinFormDialog">
           <p class="ef-eyebrow slash">Pairing</p>
           <h2 id="pinTitle">输入配对 PIN</h2>
-          <p>PIN 会显示在时钟上，约 20 秒。</p>
+          <p>已配对设备请输入当前 PIN；未配对时由手机推送并在时钟上确认。</p>
           <input class="gc-pin" id="pinInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="六位数字 PIN" />
           <p class="ef-actions">
             <button class="ef-btn small" type="button" id="pinCancel">取消</button>
             <button class="ef-btn small go" type="submit" id="pinSubmit">解锁</button>
           </p>
         </form>
+      </div>
+    </dialog>
+
+    <dialog class="ef-dialog" id="pairDialog" aria-labelledby="pairTitle">
+      <div class="ef-panel cut-br">
+        <p class="ef-eyebrow slash">Pair / 首次配对</p>
+        <h2 id="pairTitle">在时钟上确认</h2>
+        <p>时钟正在显示 PIN：</p>
+        <p class="gc-pin" id="pairPin" style="text-align:center;font-size:2rem;letter-spacing:.18em">------</p>
+        <p>请点击时钟顶部的触摸按键完成配对。</p>
+        <p class="ef-actions">
+          <button class="ef-btn small" type="button" id="pairCancel">取消</button>
+        </p>
       </div>
     </dialog>
 
@@ -547,3 +560,4 @@
     </noscript>
   </body>
 </html>
+

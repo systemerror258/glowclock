@@ -37,6 +37,15 @@ public:
   bool markPaired();
   bool clearPairing();
 
+  // First-pair handshake: the phone pushes a candidate PIN, the clock shows it,
+  // and a touch confirms it. The candidate lives only in RAM.
+  bool beginPairing(const char* pin);
+  bool pairingPending();
+  const char* pendingPin() const { return _pendingPin; }
+  uint32_t pairingRemainingSec() const;
+  void cancelPairing();
+  bool confirmPairing();
+
   const char* wifiSsid() const { return _ssid; }
   const char* wifiPass() const { return _pass; }
   const char* ntpServer() const { return _ntp; }
@@ -77,6 +86,8 @@ private:
   bool _firstBoot = false;
   bool _fwChanged = false;
   bool _paired = false;
+  char _pendingPin[7] = {0};
+  uint32_t _pairDeadline = 0;
 
   char _ssid[33] = {0};
   char _pass[65] = {0};

@@ -161,6 +161,18 @@ void cycleScreen() {
 void handleTouch() {
   const TouchEvent event = touchButton.loop();
   if (event == TouchEvent::Click) {
+    if (settings.pairingPending()) {
+      const char* pin = settings.pendingPin();
+      if (settings.confirmPairing()) {
+        ble.setPasskey(static_cast<uint32_t>(strtoul(pin, nullptr, 10)));
+        pinShowActive = false;
+        Serial.printf("[PAIR] confirmed PIN=%s\n", pin);
+        if (ble.connected()) ble.send("{\"event\":\"paired\"}");
+      } else {
+        Serial.println("[PAIR] confirm failed");
+      }
+      return;
+    }
     cycleScreen();
   } else if (event == TouchEvent::LongPress) {
     startGlitch(settings.interaction().glitchDurationMs);
@@ -245,6 +257,22 @@ void showSensorScreen() {
 
 void updateDisplay() {
   if (display.testActive()) return;
+
+  if (settings.pairingPending()) {
+    const char* pin = settings.pendingPin();
+    uint8_t groups[kGroupCount] = {
+        static_cast<uint8_t>(pin[0] - '0'),
+        static_cast<uint8_t>(pin[1] - '0'),
+        kBlank,
+        static_cast<uint8_t>(pin[2] - '0'),
+        static_cast<uint8_t>(pin[3] - '0'),
+        kBlank,
+        static_cast<uint8_t>(pin[4] - '0'),
+        static_cast<uint8_t>(pin[5] - '0'),
+    };
+    display.showGroups(groups);
+    return;
+  }
 
   if (!settings.paired()) {
     pinShowActive = true;
@@ -338,8 +366,9 @@ void updateDisplay() {
 
 void applyInteractionSettings() {
   const InteractionSettings& interaction = settings.interaction();
-  touchButton.configure(interaction.touchEnabled, interaction.touchActiveHigh,
-                        interaction.longPressMs);
+  // Pairing confirmation must work even if normal touch interaction is disabled.
+  touchButton.configure(interaction.touchEnabled || settings.pairingPending(),
+                        interaction.touchActiveHigh, interaction.longPressMs);
   environment.configure(interaction.sensorEnabled, interaction.weatherRefreshMin);
 }
 

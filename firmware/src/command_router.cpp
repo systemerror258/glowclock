@@ -121,17 +121,41 @@ void CommandRouter::handle(const String& line, bool fromSerial) {
     data["auth_required"] = true;
     data["authenticated"] = _authenticated;
     data["paired"] = _settings->paired();
+    data["pairing"] = _settings->pairingPending();
     data["first_boot"] = _settings->firstBoot();
     data["bonds"] = _ble != nullptr ? _ble->bondCount() : 0;
     data["uptime"] = static_cast<uint32_t>(millis() / 1000);
     sendDoc(out);
+  } else if (strcmp(cmd, "pair.push") == 0) {
+    if (_settings->paired()) {
+      sendError(id, "already_paired", "This clock is already paired.");
+    } else {
+      const char* pin = doc["pin"] | "";
+      if (!_settings->beginPairing(pin)) {
+        sendError(id, "bad_pin", "PIN must be exactly 6 digits.");
+      } else {
+        JsonDocument out;
+        JsonObject data = okData(out, id);
+        data["pairing"] = true;
+        data["expires_in"] = _settings->pairingRemainingSec();
+        sendDoc(out);
+      }
+    }
+  } else if (strcmp(cmd, "pair.status") == 0) {
+    JsonDocument out;
+    JsonObject data = okData(out, id);
+    data["paired"] = _settings->paired();
+    data["pairing"] = _settings->pairingPending();
+    data["expires_in"] = _settings->pairingRemainingSec();
+    sendDoc(out);
   } else if (strcmp(cmd, "auth") == 0) {
     if (_authenticated) {
-      _settings->markPaired();
       JsonDocument out;
       JsonObject data = okData(out, id);
       data["authenticated"] = true;
       sendDoc(out);
+    } else if (!_settings->paired()) {
+      sendError(id, "pair_required", "Push a PIN and touch the clock to pair.");
     } else if (static_cast<int32_t>(millis() - _authLockUntil) < 0) {
       sendError(id, "auth_locked", "Too many wrong PINs. Wait 30 seconds.");
     } else {
@@ -139,7 +163,6 @@ void CommandRouter::handle(const String& line, bool fromSerial) {
       if (isSixDigits(pin) && strcmp(pin, _settings->pin()) == 0) {
         _authenticated = true;
         _authFails = 0;
-        _settings->markPaired();
         JsonDocument out;
         JsonObject data = okData(out, id);
         data["authenticated"] = true;
@@ -713,7 +736,8 @@ void CommandRouter::handle(const String& line, bool fromSerial) {
     JsonDocument out;
     JsonObject data = okData(out, id);
     JsonArray commands = data["commands"].to<JsonArray>();
-    const char* list[] = {"hello",          "auth",        "status",        "config.get",
+    const char* list[] = {"hello",          "pair.push",   "pair.status",   "auth",
+                          "status",         "config.get",
                           "config.set",     "wifi.scan",   "wifi.set",      "wifi.forget",
                           "time.set",       "time.sync",   "display.test",  "display.normal",
                           "display.led",    "display.board", "ble.clear_bonds", "ota", "reboot", "factory"};

@@ -1,4 +1,4 @@
-# Build the GlowClock WebView APK (endfield UI) with the Android command-line tools.
+﻿# Build the GlowClock WebView APK (endfield UI) with the Android command-line tools.
 #
 # Prerequisites:
 #   - JDK 17
@@ -14,7 +14,7 @@
 param(
     [string]$Sdk = "D:\AndroidDev\sdk",
     [string]$Jdk = "D:\AndroidDev\jdk-17",
-    [string]$Output = "GlowClock-UI-v1.8.1.apk"
+    [string]$Output = "GlowClock-UI-v1.8.2.apk"
 )
 
 $ErrorActionPreference = "Stop"
@@ -136,3 +136,4 @@ Copy-Item "$Build\app-signed.apk" $outPath -Force
 
 Get-Item $outPath | Select-Object FullName, Length, LastWriteTime | Format-List
 Write-Host "APK ready: $outPath"
+

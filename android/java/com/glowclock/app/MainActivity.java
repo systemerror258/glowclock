@@ -197,6 +197,8 @@ public class MainActivity extends Activity {
     private String lastDeviceAddress = null;
     private String connectedDeviceName = "";
     private boolean autoConnectAttempted = false;
+    private AlertDialog pairDialog;
+    private String pairPin = "";
 
     private SharedPreferences prefs;
     private CheckBox autoConnectCheck;
@@ -1796,6 +1798,12 @@ public class MainActivity extends Activity {
         servicesReady = false;
         authenticated = false;
         authAttempts = 0;
+        handler.removeCallbacks(pairPoll);
+        pairPin = "";
+        if (pairDialog != null) {
+            pairDialog.dismiss();
+            pairDialog = null;
+        }
         writing = false;
         writeQueue.clear();
         rxBuffer.setLength(0);
@@ -1870,21 +1878,22 @@ public class MainActivity extends Activity {
                     if (fwText != null) {
                         fwText.setText("FW " + (data != null ? data.optString("fw", "—") : "—"));
                     }
-                    if (data != null && data.optBoolean("first_boot", false)) {
-                        toast("首次上电：PIN 显示在时钟上（12_34_56，约 20 秒）");
-                    }
                     boolean authRequired = data == null || data.optBoolean("auth_required", true);
                     boolean already = data != null && data.optBoolean("authenticated", false);
                     if (data != null && !data.optString("name", "").isEmpty()) {
                         connectedDeviceName = data.optString("name", connectedDeviceName);
                     }
                     if (authRequired && !already) {
-                        String savedPin = isSavedDevice() ? prefs.getString(KEY_PIN, "") : "";
-                        if (!savedPin.isEmpty()) {
-                            appendLog("使用记住的 PIN 自动解锁");
-                            sendAuth(savedPin, true);
+                        if (data != null && data.has("paired") && !data.optBoolean("paired", true)) {
+                            startPairing();
                         } else {
-                            promptPin();
+                            String savedPin = isSavedDevice() ? prefs.getString(KEY_PIN, "") : "";
+                            if (!savedPin.isEmpty()) {
+                                appendLog("使用记住的 PIN 自动解锁");
+                                sendAuth(savedPin, true);
+                            } else {
+                                promptPin();
+                            }
                         }
                     } else {
                         authenticated = true;
@@ -1896,6 +1905,76 @@ public class MainActivity extends Activity {
             @Override
             public void onError(String error) {
                 toast("连接初始化失败：" + friendly(error));
+            }
+        });
+    }
+
+    private final Runnable pairPoll = new Runnable() {
+        @Override
+        public void run() {
+            if (!connected || pairDialog == null || pairPin.isEmpty()) return;
+            send("pair.status", null, new Callback() {
+                @Override
+                public void onResponse(JSONObject data) {
+                    if (data != null && data.optBoolean("paired", false)) {
+                        String pin = pairPin;
+                        pairPin = "";
+                        if (pairDialog != null) {
+                            pairDialog.dismiss();
+                            pairDialog = null;
+                        }
+                        sendAuth(pin, false);
+                    } else {
+                        handler.postDelayed(pairPoll, 1000);
+                    }
+                }
+
+                @Override
+                public void onError(String error) {
+                    handler.postDelayed(pairPoll, 1500);
+                }
+            });
+        }
+    };
+
+    private void startPairing() {
+        if (pairDialog != null) return;
+        pairPin = String.format(Locale.US, "%06d", 100000 + new java.util.Random().nextInt(900000));
+        final String shownPin = pairPin;
+        pairDialog = new AlertDialog.Builder(this,
+                android.R.style.Theme_Material_Light_Dialog_Alert)
+                .setTitle("首次配对")
+                .setMessage("时钟会显示 PIN：\n\n" + shownPin
+                        + "\n\n请点击时钟的触摸按键完成配对。")
+                .setNegativeButton("取消", (d, w) -> {
+                    pairDialog = null;
+                    pairPin = "";
+                    disconnectGatt();
+                })
+                .setCancelable(false)
+                .create();
+        pairDialog.show();
+        JSONObject params = new JSONObject();
+        try {
+            params.put("pin", shownPin);
+        } catch (JSONException e) {
+            return;
+        }
+        send("pair.push", params, new Callback() {
+            @Override
+            public void onResponse(JSONObject data) {
+                appendLog("等待触摸确认配对");
+                handler.postDelayed(pairPoll, 800);
+            }
+
+            @Override
+            public void onError(String error) {
+                toast("开始配对失败：" + friendly(error));
+                if (pairDialog != null) {
+                    pairDialog.dismiss();
+                    pairDialog = null;
+                }
+                disconnectGatt();
             }
         });
     }
@@ -1919,7 +1998,7 @@ public class MainActivity extends Activity {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("输入配对 PIN")
-                .setMessage("首次上电时，PIN 显示在时钟上（12_34_56），也可从 USB 串口发送 pin 查看。")
+                .setMessage("已配对设备请输入当前 PIN。首次配对请重新连接，由手机推送 PIN 并在时钟上点击触摸按键。")
                 .setView(input)
                 .setPositiveButton("解锁", null)
                 .setNegativeButton("取消", (d, w) -> disconnectGatt())

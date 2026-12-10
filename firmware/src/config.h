@@ -13,7 +13,7 @@
 
 namespace glow {
 
-constexpr char kFwVersion[] = "1.6.7";
+constexpr char kFwVersion[] = "1.6.8";
 constexpr char kFwName[] = "GlowClock";
 constexpr char kTargetBoard[] = "ESP32-S3-DevKitC-1";
 
@@ -95,6 +95,7 @@ constexpr time_t kMinValidEpoch = 1700000000; // 2023-11-14, sanity check
 constexpr char kApFallbackNote[] = "BLE provisioning only";
 
 } // namespace glow
+
 
 
 

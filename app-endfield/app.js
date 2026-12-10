@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 /* GlowClock BLE companion (Web Bluetooth / PWA), endfield-flavoured UI.
  * Works on Android Chrome/Edge and desktop Chrome. iOS Safari does not expose
@@ -13,7 +13,7 @@ const RX_UUID = "6f1c0002-3c2a-4f7e-9b1d-8a5e2c7d4b10";
 const TX_UUID = "6f1c0003-3c2a-4f7e-9b1d-8a5e2c7d4b10";
 const WRITE_CHUNK = 20; // conservative: works even with the default 23-byte ATT MTU
 const POLL_MS = 5000;
-const APP_VERSION = "1.6.5";
+const APP_VERSION = "1.8.2";
 const SCREENS = ["overview", "network", "display", "calib", "settings"];
 
 const $ = (selector) => document.querySelector(selector);
@@ -987,6 +987,39 @@ function askPin() {
   });
 }
 
+let pairCancelled = false;
+
+function randomPairPin() {
+  const buf = new Uint32Array(1);
+  if (window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(buf);
+    return String(100000 + (buf[0] % 900000));
+  }
+  return String(100000 + Math.floor(Math.random() * 900000));
+}
+
+async function pairWithClock() {
+  const pin = randomPairPin();
+  const dialog = $("#pairDialog");
+  $("#pairPin").textContent = pin.replace(/(\d{2})(\d{2})(\d{2})/, "$1 $2 $3");
+  pairCancelled = false;
+  if (!dialog.open) dialog.showModal();
+
+  try {
+    await ble.send("pair.push", { pin }, 8000, true);
+    const deadline = Date.now() + 60000;
+    while (Date.now() < deadline) {
+      if (pairCancelled || !ble.connected) throw new Error("已取消配对");
+      await sleep(900);
+      const status = await ble.send("pair.status", {}, 5000, true);
+      if (status.data?.paired) return pin;
+    }
+    throw new Error("配对超时，请重新连接");
+  } finally {
+    if (dialog.open) await closeDialog(dialog);
+  }
+}
+
 async function connectFlow({ auto = false, quiet = false } = {}) {
   if (!navigator.bluetooth) {
     notice("这个浏览器没有 Web Bluetooth。Android 用 Chrome / Edge，iOS 可以试 Bluefy。");
@@ -1001,37 +1034,46 @@ async function connectFlow({ auto = false, quiet = false } = {}) {
     const info = await ble.connect();
     state.info = info;
     addLog("hello", true, 0);
-    if (info.first_boot && !auto) toast("首次上电：PIN 会显示在时钟上（12_34_56，约 20 秒）", 3600);
-
     let usedPin = null;
     if (!info.authenticated) {
       let authenticated = false;
 
-      // an auto-connect uses the PIN remembered for this clock instead of asking
-      const saved = auto ? window.GlowNative?.saved?.() : null;
-      if (saved?.pin) {
-        try {
-          await ble.authenticate(saved.pin);
-          addLog("auth", true, 0);
-          authenticated = true;
-          usedPin = saved.pin;
-        } catch (error) {
-          addLog("auth", false, 0);
+      if (info.paired === false) {
+        // First pairing: the phone pushes a PIN, the clock shows it, and the
+        // user confirms with the physical touch key.
+        const pin = await pairWithClock();
+        addLog("pair", true, 0);
+        await ble.authenticate(pin);
+        addLog("auth", true, 0);
+        authenticated = true;
+        usedPin = pin;
+      } else {
+        // Already paired: use the remembered PIN, otherwise ask for it.
+        const saved = auto ? window.GlowNative?.saved?.() : null;
+        if (saved?.pin) {
+          try {
+            await ble.authenticate(saved.pin);
+            addLog("auth", true, 0);
+            authenticated = true;
+            usedPin = saved.pin;
+          } catch (error) {
+            addLog("auth", false, 0);
+          }
         }
-      }
 
-      for (let attempt = 0; attempt < 3 && ble.connected && !authenticated; attempt += 1) {
-        const pin = await askPin();
-        if (!pin) break;
-        try {
-          await ble.authenticate(pin);
-          addLog("auth", true, 0);
-          authenticated = true;
-          usedPin = pin;
-          break;
-        } catch (error) {
-          addLog("auth", false, 0);
-          notice(friendlyError(error));
+        for (let attempt = 0; attempt < 3 && ble.connected && !authenticated; attempt += 1) {
+          const pin = await askPin();
+          if (!pin) break;
+          try {
+            await ble.authenticate(pin);
+            addLog("auth", true, 0);
+            authenticated = true;
+            usedPin = pin;
+            break;
+          } catch (error) {
+            addLog("auth", false, 0);
+            notice(friendlyError(error));
+          }
         }
       }
       if (!authenticated) {
@@ -2003,6 +2045,14 @@ function bindUI() {
   $("#pinDialog").addEventListener("close", () => {
     if (pinResolve) pinResolve(null);
   });
+  $("#pairCancel").addEventListener("click", () => {
+    pairCancelled = true;
+    closeDialog($("#pairDialog"));
+  });
+  $("#pairDialog").addEventListener("close", () => {
+    pairCancelled = true;
+  });
+  wireDialog($("#pairDialog"));
 
   wireDialog($("#pinDialog"));
   wireDialog($("#confirmDialog"));
@@ -2104,3 +2154,4 @@ function initNative() {
 }
 
 init();
+

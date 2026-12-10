@@ -4,24 +4,24 @@
     "audience": "user",
     "label": "辉光时钟",
     "package": "com.glowclock.webui",
-    "version": "1.8.1",
-    "versionCode": 3,
-    "file": "GlowClock-UI-v1.8.1.apk",
-    "md5": "25b3ba3fe00d0bc88f6fb358b6fc79df",
+    "version": "1.8.2",
+    "versionCode": 4,
+    "file": "GlowClock-UI-v1.8.2.apk",
+    "md5": "ec466d46cd5aa4adceb093f5d20f2265",
     "size": 378655
   },
   "app": {
     "audience": "developer",
     "label": "辉光时钟 · 开发者版",
     "package": "com.glowclock.app",
-    "version": "1.6.5",
-    "versionCode": 17,
-    "file": "GlowClock-v1.6.5.apk",
-    "md5": "ba274014a9548b56d7bd0448d3507e87"
+    "version": "1.6.6",
+    "versionCode": 18,
+    "file": "GlowClock-v1.6.6.apk",
+    "md5": "d5af2b3555bca64ce0ab27a23560f1ea"
   },
   "firmware": {
-    "version": "1.6.7",
-    "file": "GlowClock-v1.6.7-app.bin",
-    "md5": "837f71e3f5c56433490f7cc895481bbb"
+    "version": "1.6.8",
+    "file": "GlowClock-v1.6.8-app.bin",
+    "md5": "76e696275c7fc8993197496c1f77214d"
   }
 }

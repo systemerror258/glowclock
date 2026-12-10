@@ -55,6 +55,8 @@ void Settings::loadDefaults() {
   _deviceName[0] = '\0';
   _fwChanged = true;
   _paired = false;
+  _pendingPin[0] = '\0';
+  _pairDeadline = 0;
 
   // A random PIN is generated on first boot and shown on the clock / serial.
   snprintf(_pin, sizeof(_pin), "%06u", static_cast<unsigned>(100000u + (esp_random() % 900000u)));
@@ -140,6 +142,8 @@ bool Settings::load() {
   _calibrated = _prefs.getBool("cal", false) && isPermutation10(_digitMap);
   _fwChanged = _prefs.getString("fwver", "") != kFwVersion;
   _paired = _prefs.getBool("paired", false);
+  _pendingPin[0] = '\0';
+  _pairDeadline = 0;
   return true;
 }
 
@@ -184,6 +188,45 @@ bool Settings::markPaired() {
 bool Settings::clearPairing() {
   if (!_paired) return true;
   _paired = false;
+  return saveAll();
+}
+
+bool Settings::beginPairing(const char* pin) {
+  if (_paired || pin == nullptr || strlen(pin) != 6) return false;
+  for (uint8_t i = 0; i < 6; ++i) {
+    if (pin[i] < '0' || pin[i] > '9') return false;
+  }
+  memcpy(_pendingPin, pin, 6);
+  _pendingPin[6] = '\0';
+  _pairDeadline = millis() + 120000;
+  return true;
+}
+
+bool Settings::pairingPending() {
+  if (_pairDeadline == 0 || _pendingPin[0] == '\0') return false;
+  if (static_cast<int32_t>(millis() - _pairDeadline) >= 0) {
+    cancelPairing();
+    return false;
+  }
+  return true;
+}
+
+uint32_t Settings::pairingRemainingSec() const {
+  if (_pairDeadline == 0) return 0;
+  const int32_t left = static_cast<int32_t>(_pairDeadline - millis());
+  return left > 0 ? static_cast<uint32_t>(left / 1000) : 0;
+}
+
+void Settings::cancelPairing() {
+  _pendingPin[0] = '\0';
+  _pairDeadline = 0;
+}
+
+bool Settings::confirmPairing() {
+  if (!pairingPending()) return false;
+  if (!setPin(_pendingPin)) return false;
+  _paired = true;
+  cancelPairing();
   return saveAll();
 }
 
