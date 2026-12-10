@@ -576,6 +576,14 @@ body.is-onboarding .ef-tabbar {
   gap: 0.9rem;
 }
 
+/* scan state + "scan again" under the WiFi picker */
+.gc-scanrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 /* ---------- footnote ---------- */
 
 .gc-foot {

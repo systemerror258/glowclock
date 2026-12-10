@@ -26,7 +26,7 @@
 APK 位置：
 
 ```
-release/GlowClock-v1.6.5.apk
+release/GlowClock-v1.6.6.apk
 ```
 
 版本与 MD5 见 `release/update.json` 的 `app` 块（`audience: developer`）。
@@ -239,10 +239,10 @@ cd D:\辉光\android
 输出：
 
 ```
-android/GlowClock-v1.6.5.apk
+android/GlowClock-v1.6.6.apk
 ```
 
-发版时把它复制成 `release/GlowClock-v1.6.5.apk`，再运行 `tools/prepare_update.ps1`。
+发版时把它复制成 `release/GlowClock-v1.6.6.apk`，再运行 `tools/prepare_update.ps1`。
 
 ### 目录
 

@@ -522,10 +522,18 @@
             <h2 class="ef-pair"><span class="ef-eyebrow slash">Step 02</span><span>配置 WiFi</span></h2>
             <span class="ef-state is-draft" id="onboardWifiState">未配置</span>
           </div>
-          <p class="gc-note">时钟只支持 2.4 GHz 网络。连上后会自己校时。</p>
+          <p class="gc-note">连上蓝牙后自动扫描附近 2.4 GHz 网络。选一个填密码就行，连上后会自己校时。</p>
           <form class="ef-form gc-form" id="onboardWifiForm" autocomplete="off">
-            <label class="field">
+            <div class="field">
               <span>WiFi 名称</span>
+              <select id="onboardSsidSelect" aria-label="附近网络"></select>
+              <div class="gc-scanrow">
+                <small id="onboardScanHint">正在扫描附近网络…</small>
+                <button class="gc-mini" id="onboardRescanBtn" type="button">重新扫描</button>
+              </div>
+            </div>
+            <label class="field" id="onboardManualField" hidden>
+              <span>手动输入名称</span>
               <input id="onboardSsid" maxlength="32" autocomplete="off" placeholder="例如 Home-2.4G" />
             </label>
             <label class="field">

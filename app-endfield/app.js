@@ -1281,7 +1281,8 @@ async function upgradeFirmware() {
 /* ------------------------------------------------------------------------- */
 
 const ONBOARD_KEY = "onboarded";
-const onboard = { active: false, step: 0 };
+const ONBOARD_MANUAL = "__manual";
+const onboard = { active: false, step: 0, scanning: false };
 
 function onboardingNeeded() {
   try {
@@ -1313,7 +1314,78 @@ function showOnboardStep(step) {
     else item.removeAttribute("aria-current");
   });
   if (step === 3) fillOnboardSummary();
+  if (step === 2) {
+    if (state.scan.length) renderOnboardNetworks();
+    else scanOnboardWifi();
+  }
   window.scrollTo(0, 0);
+}
+
+/* ---- step 02: pick the network from the scan ---- */
+
+function updateOnboardManual() {
+  const manual = $("#onboardSsidSelect").value === ONBOARD_MANUAL;
+  $("#onboardManualField").hidden = !manual;
+  if (manual) $("#onboardSsid").focus();
+}
+
+function renderOnboardNetworks() {
+  const select = $("#onboardSsidSelect");
+  const previous = select.value;
+  select.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = state.scan.length ? "选择 WiFi" : "没有找到网络";
+  select.append(placeholder);
+
+  for (const network of state.scan) {
+    const option = document.createElement("option");
+    option.value = network.ssid;
+    option.textContent = `${network.ssid}${network.secure ? "" : "（开放）"}`;
+    select.append(option);
+  }
+
+  const manual = document.createElement("option");
+  manual.value = ONBOARD_MANUAL;
+  manual.textContent = "其他网络（手动输入）";
+  select.append(manual);
+
+  select.disabled = false;
+  if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+  $("#onboardScanHint").textContent = state.scan.length
+    ? `找到 ${state.scan.length} 个网络`
+    : "没扫到，选“其他网络”手动输入";
+  updateOnboardManual();
+}
+
+async function scanOnboardWifi() {
+  if (!ble.connected || onboard.scanning) return;
+  const select = $("#onboardSsidSelect");
+  const previous = select.value;
+
+  select.disabled = true;
+  select.replaceChildren(new Option("正在扫描…", ""));
+  $("#onboardScanHint").textContent = "正在扫描附近网络…";
+  onboard.scanning = true;
+  try {
+    await cmd("wifi.scan", {}, 35000);
+    renderOnboardNetworks();
+  } catch (error) {
+    select.disabled = false;
+    select.replaceChildren(new Option("扫描失败", ""));
+    $("#onboardScanHint").textContent = "扫描失败，可以手动输入名称";
+    notice(friendlyError(error));
+  } finally {
+    onboard.scanning = false;
+    if (previous) select.value = previous;
+  }
+}
+
+function onboardSsid() {
+  const select = $("#onboardSsidSelect");
+  if (select.value === ONBOARD_MANUAL) return $("#onboardSsid").value.trim();
+  return select.value;
 }
 
 function fillOnboardSummary() {
@@ -1352,7 +1424,11 @@ async function connectFromOnboard() {
 
 async function saveOnboardWifi() {
   if (!guard()) return;
-  const ssid = $("#onboardSsid").value.trim();
+  const ssid = onboardSsid();
+  if (!ssid) {
+    notice("先选一个 WiFi。");
+    return;
+  }
   const saved = await pushWifi(ssid, $("#onboardPass").value, $("#onboardWifiBtn"));
   if (!saved) return;
   setOnboardChip("onboardWifiState", "已保存", true);
@@ -2005,6 +2081,8 @@ function handleEvent(message) {
   if (message.event === "wifi.scan") {
     state.scan = Array.isArray(message.networks) ? message.networks : [];
     renderWifiList();
+    // the first-run flow has its own picker waiting for the same list
+    if (onboard.active && onboard.step === 2) renderOnboardNetworks();
     return;
   }
 
@@ -2131,6 +2209,8 @@ function bindUI() {
     event.preventDefault();
     saveOnboardWifi();
   });
+  $("#onboardSsidSelect").addEventListener("change", updateOnboardManual);
+  $("#onboardRescanBtn").addEventListener("click", scanOnboardWifi);
   $("#onboardWifiSkip").addEventListener("click", () => showOnboardStep(3));
   $("#onboardSkip").addEventListener("click", endOnboarding);
   $("#onboardFinishBtn").addEventListener("click", endOnboarding);

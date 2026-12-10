@@ -91,9 +91,31 @@ const MOCK = `(() => {
         return ok(STATUS);
       case "config.get":
         return ok(CONFIG);
+      case "wifi.scan":
+        setTimeout(
+          () =>
+            deliver({
+              type: "notification",
+              data: enc(
+                JSON.stringify({
+                  event: "wifi.scan",
+                  networks: [
+                    { ssid: "Home-2.4G", rssi: -52, secure: true },
+                    { ssid: "CMCC-8f2c", rssi: -67, secure: true },
+                    { ssid: "GlowClock-A1B2", rssi: -74, secure: false }
+                  ]
+                }) + "\\n"
+              )
+            }),
+          250
+        );
+        return ok({});
       case "config.set":
         window.__calls.configSet = m;
         return ok({ applied: Object.keys(m).filter((k) => k !== "id" && k !== "cmd") });
+      case "wifi.set":
+        window.__calls.wifiSet = m;
+        return ok({});
       case "ota":
         window.__calls.ota = m.url;
         return ok({ state: "starting" });
@@ -513,12 +535,33 @@ async function main() {
     : fail(`step reads ${await evalJs("document.querySelector('#onboardSteps li[aria-current=\"step\"] b').textContent")}`);
   await shot("onboard-2");
 
-  await evalJs("document.querySelector('#onboardSsid').value='Home-2.4G'; document.querySelector('#onboardPass').value='secret123'");
+  await evalJs("document.querySelector('#onboardSsidSelect').value='__manual'; document.querySelector('#onboardSsidSelect').dispatchEvent(new Event('change'))");
+  (await evalJs("document.querySelector('#onboardManualField').hidden")) === false
+    ? pass("manual entry appears when asked for")
+    : fail("manual field did not appear");
+
+  await sleep(900);
+  const options = await evalJs("document.querySelectorAll('#onboardSsidSelect option').length");
+  options >= 4 ? pass(`picker lists ${options} options from the scan`) : fail(`picker lists ${options} options`);
+
+  await evalJs(
+    "document.querySelector('#onboardSsidSelect').value='Home-2.4G'; document.querySelector('#onboardSsidSelect').dispatchEvent(new Event('change'))",
+  );
+  await sleep(200);
+  (await evalJs("document.querySelector('#onboardManualField').hidden")) === true
+    ? pass("picking a network hides the manual field")
+    : fail("manual field still visible");
+
+  await evalJs("document.querySelector('#onboardPass').value='secret123'");
   await evalJs("document.querySelector('#onboardWifiForm').requestSubmit()");
   await sleep(1200);
   (await evalJs("document.querySelector('#onboardSteps li[aria-current=\"step\"] b').textContent")) === "03"
     ? pass("saved WiFi: moved to step 03")
     : fail("did not reach step 03");
+  const sentSsid = await evalJs("(window.__calls.wifiSet || {}).ssid || ''");
+  sentSsid === "Home-2.4G"
+    ? pass("wifi.set carried the chosen SSID")
+    : fail(`wifi.set got "${sentSsid}"`);
   (await evalJs("document.querySelector('#onboardDevice').textContent")) === "GlowClock-A1B2"
     ? pass("summary lists the clock")
     : fail("summary missing the clock");
