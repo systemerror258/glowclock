@@ -258,19 +258,20 @@ void showSensorScreen() {
 void updateDisplay() {
   if (display.testActive()) return;
 
-  if (settings.pairingPending()) {
-    const char* pin = settings.pendingPin();
-    uint8_t groups[kGroupCount] = {
-        static_cast<uint8_t>(pin[0] - '0'),
-        static_cast<uint8_t>(pin[1] - '0'),
-        kBlank,
-        static_cast<uint8_t>(pin[2] - '0'),
-        static_cast<uint8_t>(pin[3] - '0'),
-        kBlank,
-        static_cast<uint8_t>(pin[4] - '0'),
-        static_cast<uint8_t>(pin[5] - '0'),
-    };
+  auto showPin = [](const char* pin) {
+    // 8 groups: blank, six digits, blank.  The hardware has digit layers
+    // 0-9 only, so the requested leading/trailing "-" is represented by the
+    // two end groups being dark.
+    uint8_t groups[kGroupCount] = {kBlank, kBlank, kBlank, kBlank,
+                                   kBlank, kBlank, kBlank, kBlank};
+    for (uint8_t i = 0; i < 6; ++i) {
+      groups[i + 1] = static_cast<uint8_t>(pin[i] - '0');
+    }
     display.showGroups(groups);
+  };
+
+  if (settings.pairingPending()) {
+    showPin(settings.pendingPin());
     return;
   }
 
@@ -285,18 +286,7 @@ void updateDisplay() {
       pinShowActive = false;
     } else if (pinShowUntil == 0 ||
                static_cast<int32_t>(millis() - pinShowUntil) < 0) {
-      const char* pin = settings.pin();
-      uint8_t groups[kGroupCount] = {
-          static_cast<uint8_t>(pin[0] - '0'),
-          static_cast<uint8_t>(pin[1] - '0'),
-          kBlank,
-          static_cast<uint8_t>(pin[2] - '0'),
-          static_cast<uint8_t>(pin[3] - '0'),
-          kBlank,
-          static_cast<uint8_t>(pin[4] - '0'),
-          static_cast<uint8_t>(pin[5] - '0'),
-      };
-      display.showGroups(groups);
+      showPin(settings.pin());
       return;
     } else {
       pinShowActive = false;

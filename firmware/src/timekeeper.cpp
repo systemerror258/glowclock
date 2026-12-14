@@ -60,6 +60,15 @@ void TimeKeeper::onWifiConnected() {
   _wifiBackoff = kWifiRetryMinMs;
   _lastWifiAttempt = millis();
   _ntpIndex = 0;
+
+  if (_bootSyncPending) {
+    // Always request a fresh SNTP sync on the first WiFi connection after
+    // power-up, even if a stale clock value happened to exist.
+    _bootSyncPending = false;
+    _synced = false;
+    _sntpPending = false;
+    Serial.println("[TIME] WiFi connected, requesting SNTP sync");
+  }
   startSntp();
 }
 

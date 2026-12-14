@@ -51,6 +51,7 @@ private:
   bool _wifiConnected = false;
   bool _synced = false;
   bool _sntpPending = false;
+  bool _bootSyncPending = true;
   const char* _source = "none";
 
   uint32_t _lastWifiAttempt = 0;
