@@ -43,6 +43,7 @@ QueueHandle_t commandQueue = nullptr;
 String serialLine;
 bool pinShowActive = false;
 uint32_t pinShowUntil = 0;
+bool pinRevealUntilAuth = false;
 
 enum class ScreenMode : uint8_t { Time = 0, Date, Sensor };
 ScreenMode screenMode = ScreenMode::Time;
@@ -160,6 +161,7 @@ void cycleScreen() {
 
 void handleTouch() {
   const TouchEvent event = touchButton.loop();
+  if (pinRevealUntilAuth && !settings.pairingPending()) return;
   if (event == TouchEvent::Click) {
     if (settings.pairingPending()) {
       const char* pin = settings.pendingPin();
@@ -273,6 +275,19 @@ void updateDisplay() {
   if (settings.pairingPending()) {
     showPin(settings.pendingPin());
     return;
+  }
+
+  if (pinRevealUntilAuth) {
+    if (router.isAuthenticated()) {
+      pinRevealUntilAuth = false;
+      pinShowActive = false;
+      pinShowUntil = 0;
+    } else {
+      // Boot-time touch long-press recovery: keep the current PIN visible
+      // until an App or serial client successfully authenticates.
+      showPin(settings.pin());
+      return;
+    }
   }
 
   if (!settings.paired()) {
@@ -463,6 +478,22 @@ void setup() {
   touchButton.begin(interaction.touchEnabled, interaction.touchActiveHigh,
                     interaction.longPressMs);
 
+  // Recovery: hold the touch key while powering on for 1.5 s.  The clock then
+  // keeps showing the current PIN until an App/serial client authenticates,
+  // even if the clock is already paired.
+  if (touchButton.isPressed()) {
+    const uint32_t holdStart = millis();
+    while (touchButton.isPressed() && (millis() - holdStart) < 1500) {
+      delay(10);
+    }
+    if (touchButton.isPressed()) {
+      pinRevealUntilAuth = true;
+      touchButton.begin(interaction.touchEnabled, interaction.touchActiveHigh,
+                        interaction.longPressMs);
+      Serial.println("[boot] touch hold: PIN visible until authentication");
+    }
+  }
+
   commandQueue = xQueueCreate(6, sizeof(CommandMessage));
 
   const String deviceName = makeDeviceName();
@@ -486,7 +517,10 @@ void setup() {
   display.selfTest();
   display.blank();
 
-  if (!settings.paired()) {
+  if (pinRevealUntilAuth) {
+    pinShowActive = false;
+    pinShowUntil = 0;
+  } else if (!settings.paired()) {
     // Keep the PIN on screen until the first successful app authentication.
     pinShowActive = true;
     pinShowUntil = 0;

@@ -15,6 +15,7 @@ public:
   void begin(bool enabled, bool activeHigh, uint16_t longPressMs);
   void configure(bool enabled, bool activeHigh, uint16_t longPressMs);
   TouchEvent loop();
+  bool isPressed() const { return readPressed(); }
 
 private:
   bool readPressed() const;

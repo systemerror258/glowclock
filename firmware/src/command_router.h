@@ -22,6 +22,7 @@ public:
   void loop();
 
   void resetAuth();
+  bool isAuthenticated() const { return _authenticated; }
 
 private:
   void sendDoc(JsonDocument& doc);
