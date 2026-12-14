@@ -54,11 +54,11 @@ GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
     "audience": "user",
     "label": "辉光时钟",
     "package": "com.glowclock.webui",
-    "version": "1.8.4",
-    "versionCode": 6,
-    "file": "GlowClock-UI-v1.8.4.apk",
+    "version": "1.8.5",
+    "versionCode": 7,
+    "file": "GlowClock-UI-v1.8.5.apk",
     "md5": "APK 的 MD5",
-    "size": 382751
+    "size": 485229
   },
   "app": {
     "audience": "developer",
@@ -70,8 +70,8 @@ GlowClock-vX.Y.Z-full.bin   整片镜像（USB 烧录用，不参与 OTA）
     "md5": "APK 的 MD5"
   },
   "firmware": {
-    "version": "1.6.8",
-    "file": "GlowClock-v1.6.8-app.bin",
+    "version": "1.6.9",
+    "file": "GlowClock-v1.6.9-app.bin",
     "md5": "app.bin 的 MD5"
   }
 }
@@ -117,14 +117,14 @@ update/
 ```powershell
 python tools\make_update_manifest.py `
   --apk release\GlowClock-v1.6.6.apk `
-  --ui-apk release\GlowClock-UI-v1.8.4.apk `
-  --firmware release\GlowClock-v1.6.8-app.bin `
-  --version 1.6.8 `
+  --ui-apk release\GlowClock-UI-v1.8.5.apk `
+  --firmware release\GlowClock-v1.6.9-app.bin `
+  --version 1.6.9 `
   --version-code 18 `
   --app-version 1.6.6 `
-  --ui-version 1.8.4 `
-  --ui-version-code 6 `
-  --firmware-version 1.6.8 `
+  --ui-version 1.8.5 `
+  --ui-version-code 7 `
+  --firmware-version 1.6.9 `
   --out update\update.json
 ```
 
@@ -134,17 +134,17 @@ python tools\make_update_manifest.py `
 
 ## 5. 发布
 
-用 GitHub 网页创建 Release，标签例如 `v1.8.4`，上传 `update/` 里的五个文件；或使用 `gh`：
+用 GitHub 网页创建 Release，标签例如 `v1.8.5`，上传 `update/` 里的五个文件；或使用 `gh`：
 
 ```powershell
-gh release create v1.8.4 `
+gh release create v1.8.5 `
   update\update.json `
-  update\GlowClock-UI-v1.8.4.apk `
+  update\GlowClock-UI-v1.8.5.apk `
   update\GlowClock-v1.6.6.apk `
-  update\GlowClock-v1.6.8-app.bin `
-  update\GlowClock-v1.6.8-full.bin `
-  --title "GlowClock 1.8.4" `
-  --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.8。"
+  update\GlowClock-v1.6.9-app.bin `
+  update\GlowClock-v1.6.9-full.bin `
+  --title "GlowClock 1.8.5" `
+  --notes "用户版：终末地界面（ui）；开发者版：原生 Java（app）；固件 1.6.9。"
 ```
 
 更新已有 Release：在网页上删除旧资产后重新上传，或新建一个版本号更大的 Release。
@@ -164,7 +164,7 @@ https://ghfast.top/ + 原始地址
 例如：
 
 ```text
-https://gh-proxy.com/https://github.com/systemerror258/glowclock/releases/latest/download/GlowClock-v1.6.8-app.bin
+https://gh-proxy.com/https://github.com/systemerror258/glowclock/releases/latest/download/GlowClock-v1.6.9-app.bin
 ```
 
 直连失败会自动切换；全部失败才报错。

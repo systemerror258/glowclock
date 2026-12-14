@@ -14,7 +14,7 @@
 param(
     [string]$Sdk = "D:\AndroidDev\sdk",
     [string]$Jdk = "D:\AndroidDev\jdk-17",
-    [string]$Output = "GlowClock-UI-v1.8.4.apk"
+    [string]$Output = "GlowClock-UI-v1.8.5.apk"
 )
 
 $ErrorActionPreference = "Stop"
@@ -57,9 +57,11 @@ foreach ($file in @("index.html", "app.css", "app.js", "native-bridge.js", "mani
         "icon.svg", "icon-192.png", "icon-512.png")) {
     Copy-Item (Join-Path $WebSource $file) (Join-Path $Assets $file) -Force
 }
-foreach ($dir in @("kit", "fonts")) {
+foreach ($dir in @("kit", "fonts", "img")) {
     Copy-Item (Join-Path $WebSource $dir) (Join-Path $Assets $dir) -Recurse -Force
 }
+# the original art is for developers; only the rendered pattern ships
+Get-ChildItem (Join-Path $Assets "img") -Filter "*-source.*" -ErrorAction SilentlyContinue | Remove-Item -Force
 $assetCount = (Get-ChildItem $Assets -Recurse -File | Measure-Object).Count
 Write-Host "    $assetCount files"
 
@@ -87,8 +89,8 @@ Write-Host "3/7 link resources + assets"
     --java "$Build\gen" `
     --min-sdk-version 23 `
     --target-sdk-version 34 `
-    --version-code 6 `
-    --version-name 1.8.4
+    --version-code 7 `
+    --version-name 1.8.5
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 Write-Host "4/7 compile java"

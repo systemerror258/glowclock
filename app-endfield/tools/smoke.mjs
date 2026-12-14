@@ -97,6 +97,12 @@ async function main() {
     ? pass("5 tabs")
     : fail("tab bar does not have 5 items");
   (await evalJs("document.fonts.check('16px Saira')")) ? pass("Saira loaded") : fail("Saira is not available");
+  (await evalJs("(() => { const i = document.querySelector('.gc-touch img'); return i && i.complete && i.naturalWidth > 0; })()"))
+    ? pass("touch pattern image loads")
+    : fail("touch pattern image did not load");
+  (await evalJs("document.querySelector('#pairDialog .gc-touch figcaption')?.textContent || ''")).includes("点击图案")
+    ? pass("pairing step names the pattern as the touch button")
+    : fail("pairing caption does not name the pattern");
 
   // a fresh profile opens the first-run setup; dismiss it before the tab checks
   if (!(await evalJs("document.getElementById('scr-onboard').hidden"))) {

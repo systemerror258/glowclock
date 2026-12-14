@@ -254,7 +254,7 @@
             <li><span>定位城市</span><span class="ef-field" id="envCity">—</span></li>
           </ul>
           <label class="ef-setting">
-            <span><b>在灯板上显示环境信息</b><small>联网后自动取本地天气，单击触摸键切换显示。</small></span>
+            <span><b>在灯板上显示环境信息</b><small>联网后自动取本地天气，点击图案（触摸按钮）切换显示。</small></span>
             <input class="ef-switch" id="envEnabled" type="checkbox" role="switch" />
           </label>
           <form class="ef-form gc-form" id="envForm" autocomplete="off">
@@ -592,13 +592,22 @@
       </div>
     </dialog>
 
-    <dialog class="ef-dialog" id="pairDialog" aria-labelledby="pairTitle">
+    <dialog class="ef-dialog" id="pairDialog" tabindex="-1" aria-labelledby="pairTitle">
       <div class="ef-panel cut-br">
         <p class="ef-eyebrow slash">Pair / 首次配对</p>
         <h2 id="pairTitle">在时钟上确认</h2>
         <p>时钟正在显示 PIN：</p>
         <p class="gc-pin" id="pairPin" style="text-align:center;font-size:2rem;letter-spacing:.18em">------</p>
-        <p>请点击时钟顶部的触摸按键完成配对。</p>
+        <figure class="gc-touch">
+          <img
+            src="img/touch-pattern.png"
+            alt="触摸按钮图案"
+            width="640"
+            height="640"
+            decoding="async"
+          />
+          <figcaption>点击图案（触摸按钮）完成配对。</figcaption>
+        </figure>
         <p class="ef-actions">
           <button class="ef-btn small" type="button" id="pairCancel">取消</button>
         </p>

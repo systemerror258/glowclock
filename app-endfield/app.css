@@ -584,6 +584,30 @@ body.is-onboarding .ef-tabbar {
   gap: 0.75rem;
 }
 
+/* ---------- the touch-button pattern in the pairing dialog ---------- */
+
+.gc-touch {
+  margin: 0.9rem 0 0.3rem;
+  text-align: center;
+}
+.gc-touch img {
+  display: block;
+  width: min(11rem, 58%);
+  height: auto;
+  margin: 0 auto 0.35rem;
+  /* a replacement with a white background still sits cleanly on the panel */
+  mix-blend-mode: multiply;
+}
+:root[data-theme='dark'] .gc-touch img {
+  filter: invert(1);
+  mix-blend-mode: normal;
+}
+.gc-touch figcaption {
+  color: var(--ef-ink-2);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
 /* ---------- footnote ---------- */
 
 .gc-foot {

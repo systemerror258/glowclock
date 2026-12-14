@@ -74,11 +74,30 @@ app-endfield/
   manifest.webmanifest  PWA 清单（纸色底、纸色状态栏）
   sw.js                 离线缓存，列出上面所有资源
   icon.svg / icon-192.png / icon-512.png   墨底 + 纸色七段 8 + 琥珀条 + 右下切角（方案 B）
+  img/touch-pattern.png        配对时显示的触摸按钮图案（透明底、640 见方，可直接替换这个文件）
+  img/touch-pattern-source.webp  原图；用 tools/make_touch_pattern.py 从它重出上面那张
   screenshots/          390×844、2 倍像素的浅色 / 深色截图，以及整页长图
   tools/make_icons.py   生成图标（候选方案见 icon-options/）
+  tools/make_touch_pattern.py  把任意一张图处理成触摸图案（去白底、裁边、缩到 640）
   tools/shoot.mjs       无头浏览器截图（验收用，不打包）
-  tools/smoke.mjs       冒烟测试：导航、拦截提示、对话框、深浅、三种宽度
+  tools/smoke.mjs       冒烟测试：导航、拦截提示、对话框、深浅、三种宽度、图案加载
 ```
+
+### 换触摸图案
+
+配对对话框里那张图（「点击图案（触摸按钮）完成配对」）只有一个入口：
+
+```powershell
+# 直接替换文件（透明底、方形、≥ 400px 最好）
+Replace-Item app-endfield\img\touch-pattern.png 新图.png
+# 或者换原图后重出一遍（自动去白底、裁边、缩到 640 见方）
+python app-endfield\tools\make_touch_pattern.py 新图.png
+```
+
+- 透明底的线稿在两个主题下都好看：浅色直接用，深色靠 CSS `filter: invert(1)` 自动翻成浅线；
+- 如果换的是**白底**图，浅色主题用 `mix-blend-mode: multiply` 把白底吃掉，深色主题会显示成深色方块；
+- 尺寸和间距在 `app.css` 的 `.gc-touch` 里，换图不用动 HTML；
+- 脚本会把原图存成 `img/touch-pattern-source.webp`，方便下次再改。
 
 ## 运行
 

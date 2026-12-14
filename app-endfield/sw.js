@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "glowclock-endfield-v2";
+const CACHE_NAME = "glowclock-endfield-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",
+  "./img/touch-pattern.png",
   "./kit/endfield.css",
   "./kit/variant.js",
   "./kit/contours/contour-a.svg",

@@ -1005,7 +1005,11 @@ async function pairWithClock() {
   const dialog = $("#pairDialog");
   $("#pairPin").textContent = pin.replace(/(\d{2})(\d{2})(\d{2})/, "$1 $2 $3");
   pairCancelled = false;
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) {
+    dialog.showModal();
+    // keep the amber focus ring off 取消: the dialog itself holds focus
+    dialog.focus();
+  }
 
   try {
     await ble.send("pair.push", { pin }, 8000, true);
