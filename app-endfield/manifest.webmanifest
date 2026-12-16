@@ -1,6 +1,6 @@
 {
-  "name": "辉光时钟 · 配网与校时",
-  "short_name": "辉光时钟",
+  "name": "GlowClock",
+  "short_name": "GlowClock",
   "description": "8 组亚克力数字时钟的蓝牙配网、校时与校准工具",
   "lang": "zh-CN",
   "start_url": "./",

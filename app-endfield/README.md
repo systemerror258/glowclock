@@ -38,6 +38,9 @@
 深浅有三档：**默认跟随系统**——页面按手机当前的深浅色渲染（APK 里由壳把手机的夜间模式传进来，
 不依赖 WebView 的媒体查询）；顶栏的「深浅」按钮是临时切换，会记成浅色或深色，随时能切回跟随系统。
 
+品牌与署名：顶栏左侧是 `G` 徽记 + **GlowClock**，下面一行小字 `DESIGNED BY LOUISADOLPH`
+（其余页面在标题栏右侧同款小字）。页面标题、PWA 清单名、APK 桌面名都用英文 `GlowClock`。
+
 第一次打开会先进「首次设置」：连接蓝牙 → 配置 WiFi → 进入主页，三步都有进度条，随时可跳过。
 连上蓝牙后第二步会自动扫描附近网络，SSID 从下拉菜单里选（也能手动输入），选完填密码就行。
 设过一次就记住（APK 里已经有记住的时钟时直接跳过）；想再看一遍，设置页底部有「重新看引导」。
@@ -71,7 +74,7 @@ app-endfield/
   kit/variant.js        按 <html data-ef-variant> 决定六个变体维度
   kit/contours/         等高线底纹（本项目用 hatch 底纹，这两个文件备用）
   fonts/Saira-Variable.ttf  自托管 Saira，含宽度轴；许可证在同目录
-  manifest.webmanifest  PWA 清单（纸色底、纸色状态栏）
+  manifest.webmanifest  PWA 清单（纸色底、纸色状态栏，名字 GlowClock）
   sw.js                 离线缓存，列出上面所有资源
   icon.svg / icon-192.png / icon-512.png   墨底 + 纸色七段 8 + 琥珀条 + 右下切角（方案 B）
   img/touch-pattern.png        配对时显示的触摸按钮图案（透明底、640 见方，可直接替换这个文件）

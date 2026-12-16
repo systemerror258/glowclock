@@ -95,6 +95,27 @@ html {
   height: 2rem;
   font-size: 1.1rem;
 }
+/* the byline sits under the brand in the command bar, and inline in page headers */
+.gc-brandtext {
+  display: grid;
+  gap: 0.2rem;
+  line-height: 1;
+}
+.gc-brandname {
+  font-size: 0.85rem;
+}
+.gc-credit {
+  color: #8c8c8c;
+  font: 600 0.5rem/1 var(--ef-font-ui);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ef-topbar .gc-credit {
+  flex: none;
+  color: var(--ef-ink-2);
+  font-size: 0.55rem;
+}
 .gc-cmdbar .util {
   flex: 0 1 auto;
   margin-left: auto;

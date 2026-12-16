@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "glowclock-endfield-v3";
+const CACHE_NAME = "glowclock-endfield-v4";
 const ASSETS = [
   "./",
   "./index.html",

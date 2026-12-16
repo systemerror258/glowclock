@@ -204,6 +204,13 @@ async function main() {
       await page("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
       await page("Page.navigate", { url: shot.url });
       await sleep(1500);
+      // a clean profile shows the first-run setup; dismiss it so the tabs render
+      await page("Runtime.evaluate", {
+        expression:
+          "(() => { const s = document.getElementById('scr-onboard'); if (s && !s.hidden) document.querySelector('#onboardSkip').click(); })()",
+        awaitPromise: true,
+      });
+      await sleep(400);
       if (shot.before) await page("Runtime.evaluate", { expression: shot.before, awaitPromise: true });
       await sleep(800);
 

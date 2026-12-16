@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="辉光时钟 8 组亚克力数字时钟的蓝牙配网与校时工具" />
-    <title>辉光时钟 · 配网与校时</title>
+    <title>GlowClock</title>
     <meta name="theme-color" content="#f3f1ea" id="themeColor" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -55,7 +55,11 @@
     <section class="gc-screen" id="scr-overview" aria-label="总览">
       <header class="ef-cmdbar gc-cmdbar">
         <a class="brand" href="#overview" data-nav="overview">
-          <span class="seal">G</span>GlowClock
+          <span class="seal">G</span>
+          <span class="gc-brandtext">
+            <span class="gc-brandname">GlowClock</span>
+            <span class="gc-credit">Designed by LouisAdolph</span>
+          </span>
         </a>
         <div class="util">
           <span class="ef-field gc-cmdstate" id="cmdState">未连接</span>
@@ -139,6 +143,7 @@
     <section class="gc-screen" id="scr-network" aria-label="配网" hidden>
       <header class="ef-topbar">
         <h1 class="ef-pair"><span class="ef-eyebrow slash">Network</span><span>配网</span></h1>
+        <span class="gc-credit">Designed by LouisAdolph</span>
         <button class="ef-btn small" id="scanBtn" type="button">扫描</button>
       </header>
 
@@ -190,6 +195,7 @@
     <section class="gc-screen" id="scr-display" aria-label="显示" hidden>
       <header class="ef-topbar">
         <h1 class="ef-pair"><span class="ef-eyebrow slash">Display</span><span>显示</span></h1>
+        <span class="gc-credit">Designed by LouisAdolph</span>
       </header>
 
       <div class="gc-content">
@@ -278,6 +284,7 @@
     <section class="gc-screen" id="scr-calib" aria-label="校准" hidden>
       <header class="ef-topbar">
         <h1 class="ef-pair"><span class="ef-eyebrow slash">Calibration</span><span>校准</span></h1>
+        <span class="gc-credit">Designed by LouisAdolph</span>
         <span class="ef-field" id="calStatus">未开始</span>
       </header>
 
@@ -336,6 +343,7 @@
     <section class="gc-screen" id="scr-settings" aria-label="设置" hidden>
       <header class="ef-topbar">
         <h1 class="ef-pair"><span class="ef-eyebrow slash">Config</span><span>设置</span></h1>
+        <span class="gc-credit">Designed by LouisAdolph</span>
         <button class="ef-btn small" type="button" data-theme-toggle aria-pressed="false">深浅</button>
       </header>
 
@@ -496,6 +504,7 @@
     <section class="gc-screen" id="scr-onboard" aria-label="首次设置" hidden>
       <header class="ef-topbar">
         <h1 class="ef-pair"><span class="ef-eyebrow slash">Setup</span><span>首次设置</span></h1>
+        <span class="gc-credit">Designed by LouisAdolph</span>
         <button class="ef-btn small" id="onboardSkip" type="button">跳过</button>
       </header>
 

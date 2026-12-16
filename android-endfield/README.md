@@ -11,10 +11,10 @@ WebView 没有 Web Bluetooth，所以本工程补了一个原生 GATT 客户端�
 记住设备、自动连接、自更新和状态栏这些「壳」才有的能力。`app.js` 里没有为本工程写死任何东西：
 浏览器里没有 `window.GlowNative` 时，这些功能整段不出现。
 
-产物：`GlowClock-UI-v1.8.5.apk`（485 KB，debug 签名，包名 `com.glowclock.webui`，minSdk 23 / target 34）。
+产物：`GlowClock-UI-v1.8.6.apk`（485 KB，debug 签名，包名 `com.glowclock.webui`，minSdk 23 / target 34）。
 
 > 包名和旧的 `android/`（`com.glowclock.app`）不同，两个可以同时装。
-> 两个图标都叫「辉光时钟」；日常只用这个用户版，开发者版不用可以不装。
+> 两个图标都叫「GlowClock」（用户版桌面名，1.8.6 起从「辉光时钟」改成英文）；日常只用这个用户版，开发者版不用可以不装。
 
 ## 这版加的能力
 
@@ -34,8 +34,8 @@ WebView 没有 Web Bluetooth，所以本工程补了一个原生 GATT 客户端�
   `app` 块（`audience: developer`）属于旧原生包，互不干扰：
 
   ```json
-  "ui": { "version": "1.8.5", "versionCode": 7,
-          "file": "GlowClock-UI-v1.8.5.apk", "md5": "...", "size": 485229 }
+  "ui": { "version": "1.8.6", "versionCode": 8,
+          "file": "GlowClock-UI-v1.8.6.apk", "md5": "...", "size": 485229 }
   ```
 
 - 下载走 GitHub 直连，失败依次换 `gh-proxy.com`、`ghproxy.net`、`ghfast.top`；
@@ -100,7 +100,7 @@ powershell -ExecutionPolicy Bypass -File .\build_apk.ps1
 `aapt2` 不认中文路径，脚本会自己把 java / res / manifest / assets 复制到
 `%TEMP%\GlowClockWebApk` 再编译，最后把 APK 拷回本目录。
 
-装到手机：`adb install -r GlowClock-UI-v1.8.5.apk`，或者把 APK 传到手机点开安装
+装到手机：`adb install -r GlowClock-UI-v1.8.6.apk`，或者把 APK 传到手机点开安装
 （需要允许「安装未知来源应用」）。
 
 ## 发版（自更新要能真的用上）
@@ -120,7 +120,7 @@ update/（上传这五个）
 ```powershell
 # 1. 构建用户版，产物拷进 release/
 cd android-endfield; .\build_apk.ps1
-Copy-Item .\GlowClock-UI-v1.8.5.apk ..\release\
+Copy-Item .\GlowClock-UI-v1.8.6.apk ..\release\
 # 2. 生成 update/ 和清单（自动带上 ui 块的 MD5/size）
 cd ..; powershell -ExecutionPolicy Bypass -File tools\prepare_update.ps1
 # 3. 把 update/ 里的五个文件拖进 GitHub Release
@@ -180,8 +180,8 @@ android-endfield/
 ## 验证过的
 
 - `build_apk.ps1` 编译通过，`apksigner verify` v1 / v2 / v3 全过；
-- `aapt2 dump badging`：`com.glowclock.webui`、versionCode 7 / versionName 1.8.5、
-  label「辉光时钟」、启动 Activity、`REQUEST_INSTALL_PACKAGES`、minSdk 23 / targetSdk 34；
+- `aapt2 dump badging`：`com.glowclock.webui`、versionCode 8 / versionName 1.8.6、
+  label「GlowClock」、启动 Activity、`REQUEST_INSTALL_PACKAGES`、minSdk 23 / targetSdk 34；
 - APK 里 25 个条目齐全，dex 里能查到 `MainActivity`、`UpdateClient`、`ApkProvider`、
   `savedDevice`、`checkUpdate`、`installUpdate`；
 - `update/` 与 `release/` 里是同一份五个文件，`update.json` 的 `ui.md5` 与刚构建的 APK 一致；
